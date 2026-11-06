@@ -14,7 +14,7 @@
 // Запуск:  node tests/board-e2e.js
 const path = require('path'), fs = require('fs'), os = require('os');
 const { execSync, spawn } = require('child_process');
-const ROOT = '/home/user/cineflow';
+const ROOT = require('path').resolve(__dirname, '..');
 const LIBS = process.env.CF_LIBS || path.join(os.tmpdir(), 'cineflow-libs');
 const PORT = process.env.CF_PORT || '8107';
 let playwright;
@@ -47,7 +47,7 @@ const ok = (n, c, d) => { console.log((c ? '  ok  ' : '  FAIL') + ' ' + n + (d ?
     });
     const page = await ctx.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/index.html`);
-    await page.waitForFunction(() => window.__CF_APP_OK, { timeout: 90000 });
+    await page.waitForFunction(() => window.__CF_APP_OK, null, { timeout: 90000 });
     await page.waitForTimeout(1200);
     await page.evaluate(async () => {
       const b = [...document.querySelectorAll('.cf-tabbar button, header button')]

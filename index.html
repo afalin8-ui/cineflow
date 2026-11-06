@@ -475,7 +475,9 @@
         html.cf-touch .cf-script { --sr-fs: 15.5px; --sr-mg: 13.5px; --sr-w: 284px; }
         .cf-script-bar { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px;
                          min-height: calc(var(--tap) + 12px); background: var(--bg); border-bottom: 1px solid var(--line); }
-        .cf-sr { display: grid; grid-template-columns: minmax(0, 64ch) var(--sr-w); gap: clamp(24px, 3vw, 48px);
+        /* justify-content: center — со свёрнутым списком сцен лист не
+           прижимается влево с пустым полем справа, а стоит по середине. */
+        .cf-sr { display: grid; grid-template-columns: minmax(0, 64ch) var(--sr-w); gap: clamp(24px, 3vw, 48px); justify-content: center;
                  padding: 40px 0 44px; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--tap) + 14px); }
         .cf-sr-page { min-width: 0; font-family: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
                       font-size: var(--sr-fs); line-height: 1.62; color: var(--text); }
@@ -791,6 +793,143 @@
            навигация уезжает вниз, в таб-бар: большой палец достаёт до него,
            не перехватывая телефон. Наведения на телефоне не существует —
            все состояния только нажатием. */
+        /* ---------- полоса у края (планшет и компьютер) ----------
+           Как у iPhone Duo: шапки нет, органы управления — узкой полосой
+           у края, контенту вся высота. Слева или справа — под свободную
+           руку (перо в правой — полоса слева), стоя — внизу. */
+        .cf-dock { display: flex; flex-shrink: 0; align-items: center; gap: 6px; background: var(--panel-2); z-index: 40; position: relative; }
+        .cf-dock-v { flex-direction: column; width: 64px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); border-right: 1px solid var(--border); }
+        .cf-dock-v.cf-dock-right { order: 99; border-right: 0; border-left: 1px solid var(--border); padding-right: env(safe-area-inset-right, 0px); }
+        .cf-dock-v.cf-dock-left { padding-left: env(safe-area-inset-left, 0px); }
+        .cf-dock-h { flex-direction: row; height: calc(64px + env(safe-area-inset-bottom, 0px)); padding: 0 16px env(safe-area-inset-bottom, 0px); border-top: 1px solid var(--border); }
+        .cf-dock-grp { display: flex; flex-direction: inherit; align-items: center; gap: 4px; }
+        .cf-dock-v .cf-dock-mods { margin-block: auto; }
+        .cf-dock-h .cf-dock-mods { margin-inline: auto; }
+        .cf-dock-btn { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); flex-shrink: 0; }
+        .cf-dock-btn svg { width: 21px; height: 21px; }
+        .cf-dock-btn:hover { color: var(--text-2); background: var(--raised); }
+        .cf-dock-btn.on { color: var(--text); background: var(--raised); }
+        /* У активного модуля — подпись: по одному значку «где я» не читалось
+           (у «Сцен» и «КПП» значки вдобавок были одинаковые). Подписан
+           только активный — остальные ряд значков, как и были. */
+        .cf-dock-btn.lab { width: 58px; height: 54px; flex-direction: column; gap: 3px; }
+        .cf-dock-btn.lab span { font-size: 10.5px; font-weight: 600; line-height: 1; letter-spacing: .01em; white-space: nowrap; }
+        .cf-modebar { flex-shrink: 0; display: flex; justify-content: center; align-items: center; height: calc(var(--tap) + 10px);
+                      padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+        .cf-modeseg > * { font-size: var(--fs-2); padding: 0 16px; min-height: calc(var(--tap-sm) - 4px); display: flex; align-items: center; }
+        .cf-modeseg > :hover:not(.on) { color: var(--text-2); }
+        .cf-dock-badge { position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; font-size: var(--fs-1); font-weight: 700; line-height: 16px; background: var(--accent); color: var(--bg); }
+        .cf-dock-prim { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: var(--fs-1); color: var(--text-2); }
+        .cf-dock-h .cf-dock-prim { flex-direction: row; gap: 10px; font-size: var(--fs-3); }
+        .cf-dock-prim i { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--bg); font-style: normal; }
+        .cf-dock-prim:hover i { background: var(--accent-hover); }
+        .cf-dock-mode { min-width: 48px; height: 32px; padding: 0 6px; border-radius: 9px; font-size: var(--fs-1); font-weight: 600; color: var(--text-2); border: 1px solid var(--border); }
+        .cf-dock-mode:hover, .cf-dock-mode.on { color: var(--text); background: var(--raised); }
+        .cf-dock-v .cf-dock-mode { margin-top: 6px; }
+        .cf-dock-pop { top: auto; bottom: 0; right: auto; min-width: 220px; }
+        .cf-dock-v.cf-dock-left .cf-dock-pop { left: calc(100% + 10px); }
+        .cf-dock-v.cf-dock-right .cf-dock-pop { right: calc(100% + 10px); left: auto; }
+        .cf-dock-h .cf-dock-pop { bottom: calc(100% + 10px); right: 0; left: auto; }
+        .cf-dock-h .cf-dock-prim + .cf-dock-pop, .cf-dock-h .cf-dock-mods .cf-dock-pop { left: 50%; right: auto; transform: translateX(-50%); }
+        /* ---------- пилюля действий у выбранного ----------
+           Касание по кадру, фото или карточке — рядом всплывают его
+           действия; касание мимо — пилюля уходит. Встаёт у края под
+           свободной рукой (со стороны полосы). */
+        .cf-actpill { position: absolute; z-index: 6; bottom: -22px; display: flex; gap: 2px; padding: 4px; white-space: nowrap;
+                   background: var(--raised); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-2); animation: cfPop .14s ease-out; }
+        .cf-actpill.l { left: 16px; } .cf-actpill.r { right: 16px; }
+        .cf-actpill-inline { position: relative; bottom: auto; display: inline-flex; margin-top: 12px; }
+        .cf-actpill button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 13px; border-radius: 10px; font-size: var(--fs-2); color: var(--text); }
+        .cf-actpill button:hover { background: var(--card); }
+        .cf-actpill button.acc { color: var(--accent); font-weight: 600; }
+        @keyframes cfPop { from { transform: translateY(5px) scale(.96); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .cf-actpill { animation: none; } }
+
+        /* ---------- лист смены (режим «Съёмка») ---------- */
+        .cf-shoot { position: relative; overflow-anchor: none; }
+        .cf-shoot-head { position: sticky; top: 0; z-index: 4; height: 96px; box-sizing: border-box; padding: 12px 24px; display: flex; flex-direction: column; justify-content: space-between;
+                         background: var(--bg); border-bottom: 1px solid var(--line); }
+        .cf-shoot-toc { font-family: var(--font-mono); font-size: var(--fs-2); padding: 4px 13px; min-height: 32px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); flex-shrink: 0; }
+        .cf-shoot-toc.on { color: var(--text); background: var(--raised); }
+        .cf-shoot-pbar { width: 180px; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; flex-shrink: 0; }
+        .cf-shoot-pbar i { display: block; height: 100%; background: var(--ok); }
+        .cf-shoot-body { max-width: 1060px; margin: 0 auto; padding-bottom: 40vh; }
+        .cf-shoot-sch { position: sticky; top: 96px; z-index: 3; display: flex; align-items: baseline; gap: 12px; padding: 11px 24px; min-width: 0;
+                        background: var(--panel-2); border-bottom: 1px solid var(--line); font-size: var(--fs-2); color: var(--text-2); }
+        .cf-shoot-num { font-family: var(--font-mono); font-weight: 600; font-size: var(--fs-3); color: var(--text); font-variant-numeric: tabular-nums; }
+        .cf-shoot-lens { font-family: var(--font-mono); font-size: var(--fs-2); color: var(--muted); }
+        .cf-shoot-row { position: relative; display: grid; grid-template-columns: minmax(150px, 280px) minmax(0, 1fr) 76px; gap: 20px; padding: 16px 24px 18px;
+                        border-bottom: 1px solid var(--line); cursor: pointer; }
+        .cf-shoot.narrow .cf-shoot-row { grid-template-columns: 160px minmax(0, 1fr) 56px; gap: 14px; }
+        html:not(.cf-touch) .cf-shoot-row:hover { background: var(--panel-2); }
+        .cf-shoot-cap { margin-top: 6px; font-size: var(--fs-4); line-height: 1.4; color: var(--text); }
+        .cf-shoot-row.done .cf-shoot-thumb, .cf-shoot-row.done .cf-shoot-cap { opacity: .5; }
+        .cf-shoot-row.cur { background: var(--accent-soft); }
+        .cf-shoot-row.cur::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+        .cf-shoot-row.sel { background: var(--card); z-index: 2; }
+        .cf-shoot-row.sel.cur { background: var(--accent-soft); }
+        .cf-shoot-now { display: inline-block; font-size: var(--fs-1); font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--accent); color: var(--bg); }
+        .cf-shoot-ok { width: 36px; height: 36px; border-radius: 50%; background: rgba(122,157,107,.18); color: var(--ok); font-weight: 700; font-size: var(--fs-3); }
+        .cf-shoot-tick { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); color: var(--muted-2); font-weight: 700; font-size: var(--fs-3); }
+        .cf-shoot-tick:hover { color: var(--text-2); }
+        .cf-shoot-tp { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; overflow: hidden; }
+        .cf-shoot-tp-top { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; background: #0c0b0a; overflow: hidden; }
+        .cf-shoot-tp-info { position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; flex-direction: column; gap: 8px; text-shadow: 0 1px 10px rgba(0,0,0,.75); }
+        .cf-shoot-tp-prog { position: absolute; top: 16px; right: 20px; font-family: var(--font-mono); color: var(--text-2); }
+        .cf-shoot-tp-bar { display: flex; gap: 18px; align-items: center; padding: 16px 20px; background: var(--panel-2); border-top: 1px solid var(--border); }
+        .cf-shoot-tp-bar.rev { flex-direction: row-reverse; }
+        .cf-shoot-big { height: 76px; padding: 0 24px; border-radius: 18px; background: var(--card); font-size: var(--fs-5); font-weight: 600; color: var(--text); }
+        .cf-shoot-big.go { background: var(--accent); color: var(--bg); padding: 0 32px; }
+        .cf-shoot-big:disabled { opacity: .4; }
+        /* Телефон: тот же лист, плотнее, и «Снят» внизу под большим пальцем */
+        .cf-shoot.phone .cf-shoot-head { padding: 10px 16px; }
+        .cf-shoot.phone .cf-shoot-pbar { width: 64px; }
+        .cf-shoot.phone .cf-shoot-sch { padding: 10px 16px; }
+        .cf-shoot.phone .cf-shoot-row { grid-template-columns: 104px minmax(0, 1fr) 44px; gap: 12px; padding: 12px 16px 14px; }
+        .cf-shoot.phone .cf-shoot-cap { font-size: var(--fs-3); }
+        .cf-shoot.phone .cf-shoot-ok, .cf-shoot.phone .cf-shoot-tick { width: 44px; height: 44px; }
+        .cf-shoot.phone .cf-shoot-now { font-size: 11px; padding: 3px 8px; }
+        .cf-shoot.phone .cf-shoot-body { padding-bottom: 30vh; }
+        .cf-shoot-phbar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 8px; padding: 10px 16px; background: var(--bg); border-top: 1px solid var(--border); }
+        .cf-shoot-phb { min-height: 52px; min-width: 52px; border-radius: 14px; background: var(--card); color: var(--text); font-size: var(--fs-5); font-weight: 600; }
+        .cf-shoot-phb.go { flex: 1; background: var(--accent); color: var(--bg); font-size: var(--fs-4); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .cf-shoot-phb:disabled { opacity: .45; }
+        /* ---------- КПП: лист с полями ---------- */
+        .cf-kpp-dates { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; height: 58px; box-sizing: border-box; margin: 0 -8px;
+                        padding: 0 8px; background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; }
+        .cf-kpp-dates button { display: flex; align-items: baseline; gap: 6px; padding: 6px 14px; min-height: 36px; border-radius: 99px; border: 1px solid var(--border);
+                               color: var(--muted); font-size: var(--fs-2); flex-shrink: 0; }
+        .cf-kpp-dates button b { font-family: var(--font-mono); font-size: var(--fs-4); color: var(--text-2); }
+        .cf-kpp-dates button.on { background: var(--raised); color: var(--text-2); }
+        .cf-kpp-dates button.on b { color: var(--text); }
+        .cf-kpp-shh { position: sticky; top: 58px; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+                      padding: 14px 8px 12px; margin: 0 -8px; background: var(--bg); border-bottom: 1px solid var(--border); }
+        .cf-kpp-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 28px; align-items: start; }
+        .cf-kpp-field { position: sticky; top: 130px; display: flex; flex-direction: column; gap: 12px; padding: 18px 0 18px 22px; border-left: 1px solid var(--line); }
+        @container (max-width: 900px) { .cf-kpp-grid { grid-template-columns: minmax(0, 1fr); } .cf-kpp-field { position: static; border-left: 0; padding-left: 8px; border-top: 1px solid var(--line); } }
+        @media (max-width: 1000px) { .cf-kpp-grid { grid-template-columns: minmax(0, 1fr); } .cf-kpp-field { position: static; border-left: 0; padding-left: 8px; border-top: 1px solid var(--line); } }
+        .cf-eyebrow-sm { font-size: var(--fs-1); font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+        .cf-kpp-add { align-self: flex-start; color: var(--accent); font-size: var(--fs-2); min-height: var(--tap-sm); }
+        /* Строка поиска галереи НЕ уезжает: пролистал двести кадров —
+           сменить тег можно, не листая наверх. Фон непрозрачный. */
+        .cf-galsearch { position: sticky; top: 0; z-index: 6; background: var(--bg); padding-block: 10px; box-shadow: 0 1px 0 var(--line); }
+        .cf-locgrid { columns: 260px; column-gap: 14px; }
+        @media (max-width: 767px) { .cf-locgrid { columns: 2; column-gap: 8px; } }
+        .cf-locph { break-inside: avoid; margin: 0 0 16px; }
+        .cf-locph-cap { margin-top: 7px; font-size: var(--fs-2); color: var(--text-2); line-height: 1.4; cursor: text; min-height: 22px; }
+        .cf-pip { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 10px;
+                  padding: 6px; background: var(--raised); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-2); animation: cfPop .14s ease-out; }
+        .cf-pip img { height: 72px; max-width: 160px; object-fit: cover; border-radius: 8px; cursor: pointer; display: block; }
+        .cf-pip span { font-size: var(--fs-1); color: var(--text-2); max-width: 170px; line-height: 1.3; }
+        .cf-pip button { width: 32px; height: 32px; border-radius: 8px; color: var(--muted); }
+        .cf-pip button:hover { color: var(--text); background: var(--card); }
+        .cf-oldboard { position: absolute; bottom: calc(16px + var(--sab, 0px)); left: 50%; transform: translateX(-50%); z-index: 44; display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px);
+                       padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--raised); border: 1px solid var(--border); box-shadow: var(--shadow-2); font-size: var(--fs-2); color: var(--text-2); }
+        .cf-oldboard button { flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 10px; background: var(--accent); color: var(--bg); font-weight: 600; }
+        .cf-intent { margin-bottom: 18px; }
+        .cf-intent-k { display: block; font-size: var(--fs-1); font-weight: 600; color: var(--accent); letter-spacing: .02em; margin-bottom: 4px; }
+        .cf-intent textarea::placeholder { color: var(--muted); font-style: italic; }
+        .cf-dock-ro { font-size: var(--fs-1); color: var(--accent); border: 1px solid var(--accent-line); border-radius: 9px; padding: 4px 6px; line-height: 1.25; max-width: 58px; text-align: center; }
         .cf-tabbar { display: flex; flex-shrink: 0; background: var(--panel-2); border-top: 1px solid var(--border);
                      padding: 4px 6px env(safe-area-inset-bottom, 0px); }
         .cf-tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -1031,10 +1170,10 @@
 
         const Icons = {
             Mic: () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg>,
-            Scene: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>,
+            Scene: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8Z"/><path d="m4 11-.88-2.87a2 2 0 0 1 1.33-2.5l11.48-3.5a2 2 0 0 1 2.5 1.32l.87 2.87L4 11.01Z"/><path d="m6.6 4.99 3.38 4.2"/><path d="m11.86 3.38 3.38 4.2"/></svg>,
             Master: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>,
             Board: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 3v18"/></svg>,
-            Table: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>,
+            Table: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>,
             Docs: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>,
             Gallery: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>,
             Place: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>,
@@ -5038,7 +5177,7 @@
         };
 
         const Lightbox = ({ refs, initialId, onClose, scopeLabel, hints, onAddTag, onRemoveTag, onSetPano, onSetLabel,
-                            onStill, onResend, onReload, onProxy, videoStateOf, sceneOf, onToast }) => {
+                            onStill, onResend, onReload, onProxy, videoStateOf, sceneOf, onToast, onPin }) => {
             const [currentId, setCurrentId] = useState(initialId);
             const currentIndex = refs.findIndex(r => r.id === currentId);
             const currentRef = refs[currentIndex];
@@ -5169,26 +5308,19 @@
             // прятать не от чего, а исчезающие кнопки только путают.
             // Крестик закрытия НЕ прячется никогда: «нечем закрыть» —
             // ровно та беда, которую мы только что чинили в окнах.
-            const [chromeOn, setChromeOn] = useState(true);
+            // НОЯБРЬ 2026, раскладка «как у Duo»: в покое — ТОЛЬКО кадр,
+            // на любом устройстве. Касание (щелчок) показывает управление
+            // и подпись с тегами, второе — прячет. Само по таймеру больше
+            // не уходит: показал — значит нужно, пока не убрал сам.
+            // Видео — исключение: без кнопок ролик не запустить.
+            const [chromeOn, setChromeOn] = useState(() => !!(refs.find(r => r.id === initialId) || {}).video);
             const chromeTimer = useRef(0);
-            const touchUI = useRef(typeof matchMedia === 'function' && matchMedia('(hover: none)').matches);
-            const showChrome = () => {
-                clearTimeout(chromeTimer.current);
-                setChromeOn(true);
-                // Пока открыто окошко тегов, прятать нечего: человек размечает кадр.
-                // У видео по таймеру не прячем: уходят по запуску ролика,
-                // возвращаются по паузе — пока стоит на паузе, кнопки нужны.
-                if (touchUI.current && !tagsOpen && !isVideo) chromeTimer.current = setTimeout(() => setChromeOn(false), 2800);
-            };
+            const showChrome = () => { clearTimeout(chromeTimer.current); setChromeOn(true); };
             const toggleChrome = () => {
-                if (!touchUI.current) return;
-                if (chromeOn) { clearTimeout(chromeTimer.current); setChromeOn(false); }
+                if (chromeOn && !tagsOpen && !isVideo) setChromeOn(false);
                 else showChrome();
             };
-            useEffect(() => {
-                showChrome();
-                return () => clearTimeout(chromeTimer.current);
-            }, [currentId, tagsOpen]);
+            useEffect(() => { if (tagsOpen || isVideo) showChrome(); }, [currentId, tagsOpen]);
 
             // Ролик HEVC у зрителя без декодера — играем совместимую копию,
             // если она есть; адрес у неё свой.
@@ -5384,6 +5516,14 @@
 
                     <div className={'absolute flex items-center gap-1.5 md:gap-2 max-w-[94vw] ' + chromeCls} style={{ bottom: 'calc(24px + var(--sab))' }}>
                         <span className="glass-panel rounded-full px-3 md:px-4 py-1.5 md:py-2 text-xs font-mono font-bold text-zinc-300 shrink-0">{currentIndex + 1} / {refs.length}</span>
+                        {/* «Закрепить сверху»: кадр остаётся висеть поверх других
+                            экранов — смотришь на него, пока работаешь в доске или КПП. */}
+                        {onPin && !isVideo && (
+                            <button onClick={(e) => { e.stopPropagation(); onPin(currentRef); }} data-cf="lb-pin"
+                                    className="glass-panel rounded-full px-3 md:px-4 py-1.5 md:py-2 text-xs font-semibold shrink-0 whitespace-nowrap text-zinc-300 hover:text-white">
+                                Закрепить сверху
+                            </button>
+                        )}
                         {/* Подсказка нужна и в режиме просмотра: человеку,
                             которому прислали ссылку, иначе неоткуда узнать,
                             что кадр можно крутить. */}
@@ -9735,7 +9875,7 @@
         const excSig = (type, r, ratio, d) => {
           const g = excGeo(type, r, ratio, d);
           return [g.x, g.y, g.w, g.h, type === 'sticky' ? r.color : '', excLabel(type, r), excUrlKey(excImage(type, r)),
-                  d ? d.w + 'x' + d.h : '', r.video ? 'v' + (r.dur || 0) + (r.full ? 'c' : '') : ''].join('|');
+                  d ? d.w + 'x' + d.h : '', r.video ? 'v' + (r.dur || 0) + (r.full ? 'c' : '') : '', r.pdf || ''].join('|');
         };
         // Строим элементы одной карточки. `prev` — то, что сейчас лежит
         // в сцене под этими id: версия новой обязана быть выше, иначе
@@ -9814,6 +9954,10 @@
             const gid = 'g~' + r.id;
             out.forEach(e => { e.groupIds = [gid]; });
           }
+          // СТРАНИЦЫ ОДНОГО PDF — ОДНОЙ ГРУППОЙ: двигаются и выделяются
+          // вместе, как документ, а не россыпь фотографий. Группа внешняя —
+          // своя группа карточки (видео, подпись кадра) остаётся внутри.
+          if (type === 'ref' && r.pdf) out.forEach(e => { e.groupIds = [...(e.groupIds || []), 'pdf~' + r.pdf]; });
           out.forEach(e => { e.version = ver(e.id); e.seed = excSeed(e.id); e.index = null; e.locked = false; });
           return out;
         };
@@ -11795,6 +11939,208 @@
           const ctx = cv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h); return ctx;
         };
 
+        // ЛИСТ СМЕНЫ — режим «Съёмка» на планшете и компьютере.
+        // На площадке идут по кадрам ПОДРЯД, через все сцены дня, а не
+        // открывают сцены по одной. Текущий кадр — первый неснятый; «Снят»
+        // (в полосе, пробелом или галочкой у кадра) отмечает его, и лист сам
+        // едет к следующему. Касание по кадру — выбор, у выбранного всплывает
+        // пилюля действий. «На штативе» — кадр крупно сверху, большие кнопки
+        // снизу: планшет стоит, а на него смотрят издалека.
+        // Своих записей у листа нет: отметка — то же поле `shot` у кадра.
+        const shootLens = (l) => { const t = String(l || '').trim(); return /^\d+([.,]\d+)?$/.test(t) ? t + ' мм' : t; };
+        const ShootSheet = ({ scenes, frames, ratio, readOnly, jump, tripod, side, phone, onShot, onMarkNext, onUndo,
+                              onOpenScene, headLine, sunNote, lightOf }) => {
+          const boxRef = useRef(null);
+          const [sel, setSel] = useState(null);
+          const [narrow, setNarrow] = useState(false);
+          const [tocOn, setTocOn] = useState(scenes[0] ? scenes[0].id : null);
+          const cur = frames.find(f => !f.shot) || null;
+          const done = frames.filter(f => f.shot).length;
+          const HEAD = 96;
+          useEffect(() => {
+            const el = boxRef.current; if (!el || !window.ResizeObserver) return;
+            const ro = new ResizeObserver(() => setNarrow(el.clientWidth < 760));
+            ro.observe(el); return () => ro.disconnect();
+          }, []);
+          // Оглавление следит за прокруткой: подсвечена сцена, которая читается.
+          useEffect(() => {
+            const el = boxRef.current; if (!el) return;
+            const upd = () => {
+              const y = el.scrollTop + HEAD + 12; let a = scenes[0] ? scenes[0].id : null;
+              el.querySelectorAll('[data-shoot-scene]').forEach(n => { if (n.offsetTop <= y) a = n.getAttribute('data-shoot-scene'); });
+              setTocOn(a);
+            };
+            el.addEventListener('scroll', upd, { passive: true }); upd();
+            return () => el.removeEventListener('scroll', upd);
+          }, [scenes.length, tripod]);
+          const rowInView = (id, smooth) => {
+            const el = boxRef.current; if (!el || !id) return;
+            const r = el.querySelector(`[data-shoot-frame="${id}"]`); if (!r) return;
+            const sec = r.closest('[data-shoot-scene]'); const sh = sec ? (sec.querySelector('.cf-shoot-sch') || {}).offsetHeight || 0 : 0;
+            const top = r.offsetTop - HEAD - sh - 8;
+            if (r.offsetTop < el.scrollTop + HEAD + sh || r.offsetTop + r.offsetHeight > el.scrollTop + el.clientHeight - 24)
+              el.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+          };
+          // «Снят» мог прийти из полосы — тогда лист едет к следующему кадру здесь.
+          const firstJump = useRef(true);
+          useEffect(() => {
+            if (firstJump.current) { firstJump.current = false; if (cur) setTimeout(() => rowInView(cur.id, false), 60); return; }
+            setSel(null);
+            if (cur) setTimeout(() => rowInView(cur.id, true), 30);
+          }, [jump]);
+          // Клавиши для компьютера: пробел — «Снят», стрелки — по кадрам.
+          useEffect(() => {
+            const onKey = (e) => {
+              const t = e.target;
+              if (t && t.closest && (t.closest('input, textarea, select, [contenteditable="true"]') || t.isContentEditable)) return;
+              if (e.metaKey || e.ctrlKey || e.altKey) return;
+              if (!boxRef.current || !boxRef.current.offsetParent) return;
+              if (e.key === ' ' && !readOnly) { e.preventDefault(); onMarkNext(); return; }
+              if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                let i = frames.findIndex(f => f.id === sel);
+                if (i < 0) i = Math.max(0, frames.indexOf(cur)) - (e.key === 'ArrowDown' ? 1 : 0);
+                i = Math.min(frames.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)));
+                if (frames[i]) { setSel(frames[i].id); setTimeout(() => rowInView(frames[i].id, true), 0); }
+              }
+              if (e.key === 'Escape') setSel(null);
+            };
+            window.addEventListener('keydown', onKey);
+            return () => window.removeEventListener('keydown', onKey);
+          });
+          const thumb = (f, big) => f.image
+            ? <img src={f.image} alt="" draggable="false" style={big ? { maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' }
+                                                                 : { width: '100%', aspectRatio: ratio, objectFit: 'cover', display: 'block', borderRadius: 6 }} />
+            : <div className="flex items-center justify-center cf-meta"
+                   style={{ width: big ? 'min(100%, 640px)' : '100%', aspectRatio: ratio, border: '1px dashed var(--border)', borderRadius: 6, boxSizing: 'border-box' }}>без картинки</div>;
+          if (!frames.length) return (
+            <main ref={boxRef} className="flex-1 min-w-0 overflow-y-auto" data-cf="shoot-sheet">
+              <p className="cf-meta" style={{ padding: '60px 24px', textAlign: 'center', fontSize: 'var(--fs-3)', lineHeight: 1.6 }}>
+                В смене нет кадров. Заведите их в режиме «Творческий» —<br />здесь они станут листом смены.
+              </p>
+            </main>
+          );
+          if (tripod) {
+            const i = cur ? frames.indexOf(cur) : -1;
+            const next = i >= 0 ? frames.slice(i + 1, i + 5) : [];
+            const sc = cur ? scenes.find(x => x.id === cur.sceneId) : null;
+            return (
+              <main ref={boxRef} className="flex-1 min-w-0 cf-shoot-tp" data-cf="shoot-tripod">
+                <div className="cf-shoot-tp-top">
+                  {cur ? thumb(cur, true) : <p className="cf-meta" style={{ fontSize: 'var(--fs-4)' }}>Смена снята целиком</p>}
+                  <span className="cf-shoot-tp-prog">{done} / {frames.length}</span>
+                  {cur && (
+                    <div className="cf-shoot-tp-info">
+                      <div><span className="cf-shoot-now">сейчас</span>{sc && <span style={{ marginLeft: 10, color: 'var(--text-2)' }}>сцена {sc.number}</span>}</div>
+                      <div><span className="cf-shoot-num" style={{ fontSize: 'var(--fs-5x)' }}>{cur.frameNum}</span>
+                        {cur.lens && <span className="cf-shoot-lens" style={{ fontSize: 'var(--fs-4)', marginLeft: 12 }}>{shootLens(cur.lens)}</span>}</div>
+                      {cur.description && <div style={{ fontSize: 'var(--fs-5)', lineHeight: 1.3, maxWidth: 760 }}>{cur.description}</div>}
+                    </div>
+                  )}
+                </div>
+                <div className={'cf-shoot-tp-bar' + (side === 'right' ? ' rev' : '')}>
+                  {!readOnly && (
+                    <div className="flex gap-2.5 shrink-0">
+                      <button onClick={onUndo} className="cf-shoot-big" data-cf="shoot-undo">‹ Назад</button>
+                      <button onClick={onMarkNext} className="cf-shoot-big go" data-cf="shoot-next" disabled={!cur}>✓ Снят — дальше</button>
+                    </div>
+                  )}
+                  <div className="flex gap-3 min-w-0 overflow-hidden">
+                    {next.map(n => (
+                      <div key={n.id} className="shrink-0" style={{ width: 132 }}>
+                        <div style={{ opacity: .75 }}>{thumb(n)}</div>
+                        <span className="cf-shoot-lens" style={{ fontSize: 'var(--fs-1)' }}>{n.frameNum}{n.lens ? ' · ' + shootLens(n.lens) : ''}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </main>
+            );
+          }
+          return (
+            <main ref={boxRef} className={'flex-1 min-w-0 overflow-y-auto cf-shoot' + (narrow ? ' narrow' : '') + (phone ? ' phone' : '')} data-cf="shoot-sheet"
+                  onClick={(e) => { if (!e.target.closest('[data-shoot-frame], .cf-actpill')) setSel(null); }}>
+              <div className="cf-shoot-head">
+                <div className="flex items-center gap-3 min-w-0">
+                  <b style={{ fontSize: 'var(--fs-5)', fontWeight: 700, letterSpacing: '-.01em', whiteSpace: 'nowrap' }}>Смена</b>
+                  <span className="truncate" style={{ color: 'var(--muted)', fontSize: 'var(--fs-3)' }}>{headLine}</span>
+                  {sunNote && !phone && <span className="shrink-0 cf-meta" style={{ color: 'var(--warn)' }}>{sunNote}</span>}
+                  <span className="ml-auto shrink-0" data-cf="shoot-count" style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-2)', color: 'var(--text-2)' }}>снято {done} из {frames.length}</span>
+                </div>
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex gap-1.5 min-w-0 overflow-x-auto hide-scrollbar">
+                    {scenes.map(x => (
+                      <button key={x.id} className={'cf-shoot-toc' + (tocOn === x.id ? ' on' : '')} data-cf="shoot-toc"
+                              onClick={() => { const n = boxRef.current && boxRef.current.querySelector(`[data-shoot-scene="${x.id}"]`); if (n) boxRef.current.scrollTo({ top: n.offsetTop - HEAD, behavior: 'smooth' }); }}>
+                        {x.number || '—'}
+                      </button>
+                    ))}
+                  </div>
+                  {sunNote && phone && <span className="ml-auto shrink-0 cf-meta" style={{ color: 'var(--warn)' }}>{sunNote}</span>}
+                  <span className={'cf-shoot-pbar' + (phone && sunNote ? '' : ' ml-auto')}><i style={{ width: Math.round(done / frames.length * 100) + '%' }} /></span>
+                </div>
+              </div>
+              <div className="cf-shoot-body">
+                {scenes.map(x => {
+                  const fs = frames.filter(f => f.sceneId === x.id);
+                  if (!fs.length) return null;
+                  const light = lightOf ? lightOf(x) : '';
+                  return (
+                    <section key={x.id} data-shoot-scene={x.id}>
+                      <div className="cf-shoot-sch">
+                        <span className="cf-shoot-num">{x.number}</span>
+                        <button onClick={() => onOpenScene(x.id)} className="truncate text-left" title="Открыть сцену"
+                                style={{ letterSpacing: '.04em' }}>{x.title || 'Без названия'}</button>
+                        <span className="ml-auto shrink-0 cf-meta">{light ? light + ' · ' : ''}{fs.length} {plur(fs.length, 'кадр', 'кадра', 'кадров')}</span>
+                      </div>
+                      {fs.map(f => {
+                        const isCur = cur && cur.id === f.id, isSel = sel === f.id;
+                        return (
+                          <article key={f.id} data-shoot-frame={f.id} onClick={() => setSel(isSel ? null : f.id)}
+                                   className={'cf-shoot-row' + (f.shot ? ' done' : '') + (isCur ? ' cur' : '') + (isSel ? ' sel' : '')}>
+                            <div className="cf-shoot-thumb">{thumb(f)}</div>
+                            <div className="min-w-0">
+                              <div className="flex items-baseline gap-2.5">
+                                <span className="cf-shoot-num">{f.frameNum}</span>
+                                {f.lens && <span className="cf-shoot-lens">{shootLens(f.lens)}</span>}
+                              </div>
+                              <p className="cf-shoot-cap">{f.description || <span className="cf-meta">без описания</span>}</p>
+                              {isSel && (
+                                <div className="cf-actpill cf-actpill-inline" role="toolbar" onClick={(e) => e.stopPropagation()}>
+                                  {!readOnly && (
+                                    <button className="acc" data-cf="pill-shot" onClick={() => { onShot(f.id, !f.shot); setSel(null); }}>{f.shot ? '↺ Вернуть' : '✓ Снят'}</button>
+                                  )}
+                                  <button data-cf="pill-scene" onClick={() => onOpenScene(x.id)}>Открыть сцену</button>
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex justify-end items-start">
+                              {f.shot
+                                ? <button onClick={(e) => { e.stopPropagation(); if (!readOnly) onShot(f.id, false); }} title="Снято — снять отметку"
+                                          className="cf-shoot-ok" data-cf="shoot-ok">✓</button>
+                                : isCur ? <span className="cf-shoot-now">сейчас</span>
+                                : !readOnly && <button onClick={(e) => { e.stopPropagation(); onShot(f.id, true); }} title="Отметить снятым"
+                                                       className="cf-shoot-tick cf-edit-only" data-cf="shoot-tick">✓</button>}
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </section>
+                  );
+                })}
+              </div>
+              {phone && !readOnly && (
+                <div className="cf-shoot-phbar" data-cf="shoot-phbar">
+                  <button onClick={onUndo} className="cf-shoot-phb" data-cf="shoot-undo" title="Вернуть последний снятый" aria-label="Назад">‹</button>
+                  <button onClick={onMarkNext} className="cf-shoot-phb go" data-cf="shoot-next" disabled={!cur}>
+                    {cur ? <React.Fragment>✓ Снят — дальше <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 500, opacity: .75 }}>{cur.frameNum}</span></React.Fragment> : 'Смена снята'}
+                  </button>
+                </div>
+              )}
+            </main>
+          );
+        };
+
         const ScriptReader = ({ scenes, notes, activeSceneId, onCurrent, readOnly, isPhone, renderPart,
                                 onMarks, onInk, onAddNote, onNotePatch, onNoteUnlink, onInkText, onOpenScene, onContent, onNeedRoom, toast }) => {
           const rootRef = useRef(null);
@@ -12775,9 +13121,11 @@
           // поле — `locationId`: есть объект, значит кадр привезён
           // со скаута. Записи те же, разделён только ВЗГЛЯД на них,
           // и переключатель помнится между заходами.
-          const [galleryScope, setGalleryScope] = useState(() => {
-            try { return localStorage.getItem('cf_gal_scope') === 'scout' ? 'scout' : 'refs'; } catch (e) { return 'refs'; }
-          });
+          // ГНЕЗДО ОДНО — референсы. Фото объектов живут в «Объектах»
+          // (так решили в ноябре 2026: в галерее они не нужны). Разделение
+          // по `locationId` осталось — оно и отсекает фото объектов отсюда.
+          const galleryScope = 'refs';
+          const setGalleryScope = () => {};
           // Какой объект смотрим в гнезде скаута. Пустое — все.
           const [scoutLoc, setScoutLoc] = useState('');
           const switchGalleryScope = (v) => {
@@ -18550,6 +18898,10 @@
                 for (const f of pdfs) {
                   try {
                     const r = await pdfToImages(f);
+                    // Метка документа у каждой страницы: на доске они одна
+                    // группа, в просмотре — по порядку.
+                    const docId = 'pdf' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+                    r.files.forEach((pf, pi) => { try { pf.__cfExtra = { pdf: docId, page: pi + 1, pdfName: String(f.name || '').replace(/\.pdf$/i, '') }; } catch (e) {} });
                     pages.push(...r.files);
                     if (r.total > r.files.length) cut += r.total - r.files.length;
                   } catch (err) {
@@ -18754,7 +19106,8 @@
                     file: file.name,
                     folder: locFolder,
                     tags: [...(locationId ? [SCOUT_TAG] : []), ...(video ? [VIDEO_TAG] : [])],
-                    ...(extra || {})
+                    ...(extra || {}),
+                    ...(file.__cfExtra || {})
               }));
               // Показываем сразу, не дожидаясь облака: на площадке связь
               // медленная, и стоять над кружком загрузки никто не будет.
@@ -21081,8 +21434,8 @@
             { id: 'locations',  label: 'Объекты',      icon: <Icons.Place /> },
             { id: 'scout',      label: 'Скаут',        icon: <Icons.Scout /> },
             { id: 'table',      label: 'КПП',          icon: <Icons.Table /> },
-            { id: 'docs',       label: 'Экспликации',  icon: <Icons.Docs /> },
-            { id: 'handbook',   label: 'Справочник',   icon: <Icons.Book /> }
+            { id: 'docs',       label: 'Экспликации',  short: 'Заметки', icon: <Icons.Docs /> },
+            { id: 'handbook',   label: 'Справочник',   short: 'Справка', icon: <Icons.Book /> }
           ].filter(t => {
             return CF_VIEWS.indexOf(t.id) >= 0;
           });
@@ -21161,6 +21514,9 @@
           // десятков, и листать ленту вбок, чтобы увидеть все, — не то,
           // ради чего фотографии со скаута везли.
           const [locPhotosOpen, setLocPhotosOpen] = useState(false);
+          const [locCapEdit, setLocCapEdit] = useState(null);
+          // Закреплённый кадр (id референса) висит сверху поверх экранов.
+          const [pinnedRef, setPinnedRef] = useState(null);
           const locMenuRef = useRef(null);
           useEffect(() => {
             if (!locMenu) return;
@@ -21693,6 +22049,33 @@
               </button>
             );
           };
+          // ЗАМЕТКИ К СМЕНЕ — на полях КПП. Смена — сущность (день съёмки),
+          // своей записи у неё нет, поэтому заметка — обычный стикер с полем
+          // `shiftDate` (без доски: на холст смена не ложится).
+          const addShiftNote = (dk) => {
+            if (READ_ONLY) return;
+            const ns = { id: `st-${Date.now()}`, boardId: '', shiftDate: dk, text: '', x: 0, y: 0, w: STICKY_W, h: STICKY_H, color: '#fef08a' };
+            setStickies([...stickies, ns]); syncDoc('stickies', ns.id, ns);
+            setNoteFresh(ns.id);
+          };
+          const shiftNotesList = (dk) => {
+            const notes = stickies.filter(st => st.shiftDate === dk);
+            if (!notes.length) return <p className="cf-meta" style={{ lineHeight: 1.5 }}>Сбор, выезд, запасной вариант, «12-ю первой».</p>;
+            return notes.map(st => (
+              <div key={st.id} data-cf="kpp-note" className="cf-note relative" style={{ borderLeftColor: st.color || STICKY_COLORS[0] }}>
+                <button onClick={() => setConfirmAction({ title: 'Удалить заметку?', message: 'Заметка к смене удалится совсем.',
+                                    onConfirm: () => { setStickies(stickies.filter(x => x.id !== st.id)); deleteNetDoc('stickies', st.id); } })}
+                        title="Удалить заметку" className="cf-edit-only absolute flex items-center justify-center rounded-full cf-act1"
+                        style={{ top: 0, right: 0, width: 'var(--tap-sm)', height: 'var(--tap-sm)', color: 'var(--muted)', fontSize: 'var(--fs-2)' }}>✕</button>
+                <textarea rows={1} value={st.text} autoFocus={noteFresh === st.id} placeholder="Текст заметки"
+                          onChange={(e) => { const up = stickies.map(x => x.id === st.id ? { ...x, text: e.target.value } : x); setStickies(up); syncDoc('stickies', st.id, up.find(x => x.id === st.id)); }}
+                          ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; } }}
+                          onInput={(e) => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }}
+                          className="w-full bg-transparent border-none focus:outline-none resize-none block"
+                          style={{ fontSize: 'var(--fs-3)', lineHeight: 1.55, color: 'var(--text-2)', minHeight: 26, padding: 0, paddingRight: 'calc(var(--tap-sm) + 4px)' }} />
+              </div>
+            ));
+          };
           const sceneNotesList = (s) => {
             const notes = s ? stickies.filter(st => st.sceneId === s.id) : [];
             if (notes.length === 0) return (
@@ -21844,6 +22227,97 @@
             window.addEventListener('keydown', esc);
             return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc); };
           }, [headMenu]);
+
+          // ПОЛОСА У КРАЯ вместо шапки (планшет и компьютер), как у iPhone
+          // Duo: контенту отдана вся высота, органы управления — узкой
+          // полосой у края. Сторона — под свободную руку: перо в правой,
+          // полоса слева. Стоя (портрет) полоса ложится вниз — высоты
+          // и так хватает. Телефон живёт своей раскладкой (шапка + таб-бар).
+          const [dockSide, setDockSide] = useState(() => {
+            try { return localStorage.getItem('cf_dock_side') === 'right' ? 'right' : 'left'; } catch (e) { return 'left'; }
+          });
+          const flipDock = () => setDockSide(v => {
+            const n = v === 'left' ? 'right' : 'left';
+            try { localStorage.setItem('cf_dock_side', n); } catch (e) {}
+            return n;
+          });
+          const [dockModes, setDockModes] = useState(false);
+          const dockModesRef = useRef(null);
+          useEffect(() => {
+            if (!dockModes) return;
+            const away = (e) => { if (dockModesRef.current && !dockModesRef.current.contains(e.target)) setDockModes(false); };
+            const esc = (e) => { if (e.key === 'Escape') setDockModes(false); };
+            document.addEventListener('pointerdown', away);
+            window.addEventListener('keydown', esc);
+            return () => { document.removeEventListener('pointerdown', away); window.removeEventListener('keydown', esc); };
+          }, [dockModes]);
+
+          // КПП: оглавление смен следит за прокруткой листа.
+          const kppBoxRef = useRef(null);
+          const [kppOn, setKppOn] = useState(null);
+          useEffect(() => {
+            const box = kppBoxRef.current;
+            if (!box || currentView !== 'table') return;
+            const upd = () => {
+              const y = box.scrollTop + 70; let a = null;
+              box.querySelectorAll('[data-kpp-shift]').forEach((n, i) => { if (i === 0 || n.offsetTop <= y) a = n.getAttribute('data-kpp-shift'); });
+              setKppOn(a);
+            };
+            box.addEventListener('scroll', upd, { passive: true }); upd();
+            return () => box.removeEventListener('scroll', upd);
+          }, [currentView, tableSubView, scenes.length]);
+
+          // ЛИСТ СМЕНЫ (режим «Съёмка»): кадры ВСЕХ сцен смены подряд, а не
+          // одной сцены. Смена — сцены с той же датой, что у открытой; без
+          // даты смена — сама сцена. «Снят» в полосе отмечает ТЕКУЩИЙ кадр —
+          // первый неснятый по порядку — и лист сам едет к следующему.
+          const shiftScenes = useMemo(() => {
+            const cur = scenes.find(x => x.id === activeSceneId) || sortedScenes[0];
+            if (!cur) return [];
+            if (!cur.date) return [cur];
+            return sortedScenes.filter(x => x.date === cur.date);
+          }, [scenes, sortedScenes, activeSceneId]);
+          const shiftFrames = useMemo(() => {
+            const order = new Map(shiftScenes.map((x, i) => [x.id, i]));
+            return storyboard.filter(f => order.has(f.sceneId))
+              .sort((a, b) => order.get(a.sceneId) - order.get(b.sceneId)
+                || String(a.frameNum || '').localeCompare(String(b.frameNum || ''), undefined, { numeric: true }));
+          }, [storyboard, shiftScenes]);
+          // Сколько раз отметили «Снят» — лист смены по этому числу едет
+          // к следующему кадру (отметка могла прийти из полосы, а прокрутка
+          // живёт в самом листе).
+          const [shootJump, setShootJump] = useState(0);
+          const [shootTripod, setShootTripod] = useState(() => {
+            try { return localStorage.getItem('cf_shoot_tripod') === '1'; } catch (e) { return false; }
+          });
+          const toggleTripod = () => setShootTripod(v => {
+            try { localStorage.setItem('cf_shoot_tripod', v ? '0' : '1'); } catch (e) {}
+            return !v;
+          });
+          const setShot = (id, val) => {
+            if (READ_ONLY) return;
+            const up = (storyboardRef.current || storyboard).map(x => x.id === id ? { ...x, shot: val } : x);
+            storyboardRef.current = up; setStoryboard(up);
+            const f = up.find(x => x.id === id);
+            if (f) syncDoc('storyboard', id, f);
+          };
+          const shootMarkNext = () => {
+            if (READ_ONLY) return;
+            const f = shiftFrames.find(x => !x.shot);
+            if (!f) { showToast('Смена снята целиком'); return; }
+            setShot(f.id, true);
+            setShootJump(n => n + 1);
+            showToast(`Снят ${f.frameNum || 'кадр'}`);
+          };
+          const shootUndo = () => {
+            if (READ_ONLY) return;
+            const done = shiftFrames.filter(x => x.shot);
+            const f = done[done.length - 1];
+            if (!f) return;
+            setShot(f.id, false);
+            setShootJump(n => n + 1);
+            showToast(`Вернул ${f.frameNum || 'кадр'}`);
+          };
 
           // Поиск по всему проекту. Открывается ⌘K / Ctrl+K и нажатием
           // на поле в шапке. Ищет сцены, референсы (по подписи и тегам),
@@ -22160,6 +22634,99 @@
                         </div>
           );
 
+          // ПОЛОСА У КРАЯ — разметка. Сверху ОДНО главное действие экрана
+          // (оно не прячется никогда), посередине модули, внизу поиск, связь
+          // и «···». Всё прочее — в «···»: места хватает — кнопка видна,
+          // не хватает — уходит туда, как у Duo.
+          const dockOn = !isPhone && !fullScout;
+          const dockVert = dockOn && !portraitScreen;
+          const plusSvg = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>;
+          const checkSvg = <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>;
+          const dockPrimary = (() => {
+            if (READ_ONLY) return null;
+            if (currentView === 'notion' && sceneMode === 'shoot')
+              return { label: 'Снят', icon: checkSvg, onClick: shootMarkNext, cf: 'dock-shot' };
+            if (currentView === 'gallery')
+              return { label: 'Фото', icon: plusSvg, photo: (fs) => handleMultiFileUpload(fs, null, null, galleryDropLoc(), galleryDropFolder()),
+                       extra: [{ key: 'paste', label: 'Вставить из буфера', hint: 'скопированную картинку', icon: Icons.Paste,
+                                 onPick: () => pasteFromClipboard({ folder: galleryDropFolder(), locationId: galleryDropLoc() }) }] };
+            if (currentView === 'locations' && activeLocationId)
+              return { label: 'Фото', icon: plusSvg, photo: (fs) => handleMultiFileUpload(fs, null, null, activeLocationId) };
+            if (currentView === 'docs')
+              return { label: 'Заметка', icon: plusSvg, cf: 'dock-doc', onClick: () => {
+                const nD = { id: `doc-${Date.now()}`, title: 'Новая заметка', content: '' };
+                setDocs([...docs, nD]); setActiveDocId(nD.id); setActiveSchemeId(null); setCrewOpen(false); syncDoc('docs', nD.id, nD);
+              } };
+            return null;
+          })();
+          const curMode = SCENE_MODES.find(m => m.id === sceneMode) || SCENE_MODES[0];
+          const renderDock = (vert) => (
+            <header className={`cf-dock ${vert ? 'cf-dock-v' : 'cf-dock-h'} cf-dock-${dockSide}`} data-cf="dock">
+              <div className="cf-dock-grp">
+                {dockPrimary && (dockPrimary.photo ? (
+                  <PhotoSourcePicker media onFiles={dockPrimary.photo} extra={dockPrimary.extra}
+                                     className="cf-dock-prim" title={dockPrimary.label + ': камера · плёнка · файлы'}>
+                    <i>{dockPrimary.icon}</i><span>{dockPrimary.label}</span>
+                  </PhotoSourcePicker>
+                ) : (
+                  <button onClick={dockPrimary.onClick} className="cf-dock-prim" data-cf={dockPrimary.cf} title={dockPrimary.label}>
+                    <i>{dockPrimary.icon}</i><span>{dockPrimary.label}</span>
+                  </button>
+                ))}
+              </div>
+              <nav className="cf-dock-grp cf-dock-mods">
+                {navItems.map(t => (
+                  <button key={t.id} onClick={() => setCurrentView(t.id)} title={t.label} aria-label={t.label}
+                          data-cf={'nav-' + t.id} className={'cf-dock-btn' + (currentView === t.id ? ' on lab' : '')}>
+                    {t.icon}{currentView === t.id && <span>{t.short || t.label}</span>}
+                  </button>
+                ))}
+                <button onClick={toggleChat} title="Чат группы" aria-label="Чат группы"
+                        className={'cf-dock-btn relative' + (showChat ? ' on' : '') + (CF_CHAT ? '' : ' cf-edit-only')}>
+                  <Icons.Chat />
+                  {unreadCount > 0 && <span className="cf-dock-badge">{unreadCount}</span>}
+                </button>
+              </nav>
+              <div className="cf-dock-grp">
+                <button onClick={() => setShowSearch(true)} title="Поиск по всему проекту (⌘K)" aria-label="Поиск" className="cf-dock-btn">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                </button>
+                <button onClick={kickSyncNow} title={syncTitle + ' · нажмите, чтобы обновить связь'} aria-label="Связь"
+                        className="cf-dock-btn" style={{ opacity: kicking ? 0.4 : 1 }}>
+                  <span className="rounded-full block" style={{ width: 8, height: 8, background: syncDot }}></span>
+                </button>
+                {READ_ONLY ? (
+                  <button onClick={() => setShowViewInfo(true)} title="Почему нельзя ничего менять"
+                          className="cf-dock-ro">Просмотр <span style={{ opacity: .7 }}>?</span></button>
+                ) : (
+                  <div className="relative" ref={headMenuRef}>
+                    <button onClick={() => setHeadMenu(v => !v)} title="Проект, доступ, агент КПП" aria-label="Ещё"
+                            data-cf="dock-more" className={'cf-dock-btn' + (headMenu ? ' on' : '')} style={{ fontSize: 'var(--fs-3)', letterSpacing: 1 }}>···</button>
+                    {headMenu && (
+                      <div className="cf-menu cf-dock-pop">
+                        {projectTitle && <span className="cf-meta block px-2.5 pt-1 pb-1 truncate">{projectTitle}</span>}
+                        <button onClick={() => { setHeadMenu(false); setShowProjectModal(true); }}><Icons.Folder /> Проект</button>
+                        <button onClick={() => { setHeadMenu(false); setShowShareModal(true); }}><Icons.Link /> Доступ</button>
+                        <hr />
+                        <button onClick={() => { setHeadMenu(false); setShowAgentModal(true); }}><Icons.Bot /> Агент КПП</button>
+                        {currentView === 'notion' && sceneMode === 'shoot' && (
+                          <button onClick={() => { setHeadMenu(false); toggleTripod(); }} data-cf="menu-tripod">
+                            <Icons.Camera /> На штативе{shootTripod ? ' ✓' : ''}
+                          </button>
+                        )}
+                        <hr />
+                        <button onClick={() => { setHeadMenu(false); flipDock(); }} data-cf="dock-flip">
+                          {dockSide === 'left' ? 'Полоса справа' : 'Полоса слева'}
+                        </button>
+                        <span className="cf-meta block px-2.5 py-1.5">{scenes.length} сцен · {storyboard.length} кадров</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </header>
+          );
+
           if (showWelcome && !READ_ONLY) return <WelcomeModal onComplete={(name, role) => { setUserName(name); setUserRole(role); setShowWelcome(false); }} />;
 
           // ВЫСОТА ПО ВИДИМОЙ ЧАСТИ, а не по h-screen.
@@ -22399,7 +22966,7 @@
                         скопированные настройки — во всю ширину: в сжатом по
                         содержимому контейнере текст в две строки получал
                         колонку в сто точек (замер на 390). */
-                     style={{ bottom: `calc(${toast ? 76 : isPhone ? 12 : 24}px + var(--sab)${isPhone && !fullScout ? ' + var(--tabbar-h)' + (currentView === 'notion' && phoneSceneOpen ? ' + var(--tap) + 1px' : '') : ''})`,
+                     style={{ bottom: `calc(${toast ? 76 : isPhone ? 12 : 24}px + var(--sab)${isPhone && !fullScout ? ' + var(--tabbar-h)' + (currentView === 'notion' && phoneSceneOpen && sceneMode !== 'shoot' ? ' + var(--tap) + 1px' : '') : ''})`,
                               maxWidth: 'calc(100vw - 32px)', width: undoBin.kind === 'settings' ? 'min(calc(100vw - 32px), 600px)' : undefined }}>
                   {/* Скопированные настройки перечисляются целиком, в две строки
                       на узком экране: что поехало, человек должен видеть. */}
@@ -22422,7 +22989,7 @@
                 </div>
               )}
 
-              <div className="flex flex-col flex-1 min-w-0">
+              <div className="flex flex-col flex-1 min-w-0" style={dockOn ? { paddingTop: 'env(safe-area-inset-top, 0px)' } : null}>
                 {/* ШАПКА ТЕЛЕФОНА — не навигация, а заголовок места.
                     Навигация уехала вниз, в таб-бар: строка иконок 14px
                     в шапке телефона нечитаема и не попадаема пальцем.
@@ -22535,130 +23102,22 @@
                       </React.Fragment>
                     )}
                   </header>
-                ) : (
-                <React.Fragment>
-                {/* ШАПКА — ЕДИНСТВЕННАЯ НАВИГАЦИЯ (планшет и компьютер).
-                    Раньше их было две: рельс с модулями слева и список
-                    сущностей рядом с ним. Теперь модули живут здесь строкой
-                    иконок, а слева остаётся только список сцен / папок /
-                    досок. Порядок слева направо: модули · поиск ⌘K ·
-                    режимы экрана · точка связи · ···  */}
-                <header className="flex items-center shrink-0 z-40 gap-2.5"
-                        style={{ height: 'calc(var(--header-h) + env(safe-area-inset-top, 0px))', padding: 'env(safe-area-inset-top, 0px) 12px 0', background: 'var(--panel-2)', borderBottom: '1px solid var(--border)' }}>
-                  <nav className="flex items-center gap-0.5 min-w-0 overflow-x-auto hide-scrollbar">
-                    {navItems.map(t => (
-                      currentView === t.id ? (
-                        <span key={t.id} className="cf-navtab cf-navtab-on" title={t.label}>
-                          <span className="cf-navtab-key">{t.label.charAt(0)}</span>{t.label.slice(1)}
-                        </span>
-                      ) : (
-                        <button key={t.id} onClick={() => setCurrentView(t.id)} title={t.label}
-                                className="cf-navtab transition-colors">{t.icon}</button>
-                      )
-                    ))}
-                    {/* Чат — здесь же: раньше он жил только в рельсе, а на
-                        телефоне рельса не было вовсе, и до чата (а вместе
-                        с ним и до запроса разрешения на уведомления) было
-                        не добраться. Одна строка — один путь для всех. */}
-                    <button onClick={toggleChat} title="Чат группы"
-                            className={'cf-navtab relative transition-colors' + (CF_CHAT ? '' : ' cf-edit-only')}
-                            style={showChat ? { color: 'var(--accent)' } : null}>
-                      <Icons.Chat />
-                      {unreadCount > 0 && (
-                        <span className="absolute flex items-center justify-center font-bold rounded-full"
-                              style={{ top: -1, right: 0, minWidth: 16, height: 16, padding: '0 4px', fontSize: 'var(--fs-1)', background: 'var(--accent)', color: 'var(--bg)' }}>{unreadCount}</span>
-                      )}
-                    </button>
-                  </nav>
-
-                  <button onClick={() => setShowSearch(true)} className="cf-search transition-colors"
-                          title="Поиск по всему проекту — сцены, кадры, объекты, доски (⌘K)">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <span className="flex-1 truncate text-left">Поиск…</span>
-                    <span className="cf-kbd hidden sm:inline">⌘K</span>
-                  </button>
-
-                  {/* Режимы — четыре пресета экрана сцены под разный момент
-                      работы: придумываем · едем смотреть место · снимаем ·
-                      показываем режиссёру. На других экранах их нет. */}
-                  {currentView === 'notion' && (
-                    <div className="cf-seg cf-wide-only">
-                      {SCENE_MODES.map(m => (
-                        <button key={m.id} onClick={() => setSceneMode(m.id)} title={m.hint}
-                                className={sceneMode === m.id ? 'on' : ''}>{m.label}</button>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Точка связи заодно и кнопка: нажать, если кажется,
-                      что телефон показывает вчерашнее. Площадь нажатия
-                      сделана пальцем, сама точка осталась мелкой. Слова
-                      «Сохранено 15:42» ушли в подсказку — на 924 точках
-                      строка из них не помещалась. */}
-                  {/* Название проекта. Рисуется, только если оно задано:
-                      пустая подпись в покое — это интерфейс ради интерфейса.
-                      Нужно оно затем, что комнат у оператора за сезон
-                      несколько, а код комнаты не говорит ничего. */}
-                  {projectTitle && (
-                    <span className="cf-wide-only truncate ml-auto" title={'Проект: ' + projectTitle}
-                          style={{ fontSize: 'var(--fs-1)', color: 'var(--muted)', maxWidth: 200 }}>{projectTitle}</span>
-                  )}
-
-                  <button onClick={kickSyncNow} title={syncTitle + ' · нажмите, чтобы обновить связь'}
-                          className="shrink-0 ml-auto flex items-center justify-center -m-2 p-2"
-                          style={{ opacity: kicking ? 0.4 : 1, minWidth: 'var(--tap-sm)', minHeight: 'var(--tap-sm)' }}>
-                    <span className="rounded-full block" style={{ width: 7, height: 7, background: syncDot }}></span>
-                  </button>
-
-                  {READ_ONLY ? (
-                    // Надпись сделана КНОПКОЙ намеренно. Раньше человек,
-                    // которому прислали ссылку для просмотра, видел пустой
-                    // проект без «Проекта» и «Доступа» и не понимал, почему
-                    // ничего не нажимается и куда делись кнопки. Выхода
-                    // из этого режима не было вовсе.
-                    <button onClick={() => setShowViewInfo(true)}
-                            title="Почему нельзя ничего менять"
-                            className="cf-meta shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors hover:bg-white/5"
-                            style={{ color: 'var(--accent)', border: '1px solid var(--accent-line)', minHeight: 28 }}>
-                      Просмотр{CF_SNAPSHOT ? ' · снимок' : CF_CHAT ? ' · чат' : ''} <span style={{ opacity: .7 }}>?</span>
-                    </button>
-                  ) : (
-                    <div className="relative shrink-0" ref={headMenuRef}>
-                      <button onClick={() => setHeadMenu(v => !v)} title="Проект, доступ, агент КПП"
-                              className={`cf-circ ${headMenu ? 'on' : ''}`} style={{ fontSize: 'var(--fs-3)', letterSpacing: 1 }}>···</button>
-                      {headMenu && (
-                        <div className="cf-menu">
-                          <button onClick={() => { setHeadMenu(false); setShowProjectModal(true); }}><Icons.Folder /> Проект</button>
-                          <button onClick={() => { setHeadMenu(false); setShowShareModal(true); }}><Icons.Link /> Доступ</button>
-                          <hr />
-                          <button onClick={() => { setHeadMenu(false); setShowAgentModal(true); }}><Icons.Bot /> Агент КПП</button>
-                          {/* На телефоне режимы в шапку не помещаются — они
-                              здесь. Прятать их совсем нельзя: «Съёмка» нужна
-                              как раз с телефона, на площадке. */}
-                          {currentView === 'notion' && (
-                            <div className="md:hidden">
-                              <hr />
-                              <span className="cf-meta block px-2.5 pb-1">Режим экрана</span>
-                              {SCENE_MODES.map(m => (
-                                <button key={m.id} onClick={() => { setHeadMenu(false); setSceneMode(m.id); }}
-                                        style={sceneMode === m.id ? { color: 'var(--accent)' } : null}>
-                                  {sceneMode === m.id ? '● ' : '○ '}{m.label}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                          <hr />
-                          <span className="cf-meta block px-2.5 py-1.5">{scenes.length} сцен · {storyboard.length} кадров</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </header>
-                </React.Fragment>
-                )}
+                ) : null}
 
               <div className="flex flex-1 overflow-hidden relative z-10">
+                {dockVert && renderDock(true)}
                 <div className="flex-1 overflow-hidden relative">
+                  {(() => {
+                    const pr = pinnedRef && references.find(r => r.id === pinnedRef);
+                    if (!pr || lightboxData) return null;
+                    return (
+                      <div className="cf-pip" data-cf="pip">
+                        <img src={pr.url} alt="" onClick={() => setLightboxData({ scope: [pr.id], scopeLabel: 'Закреплено', currentId: pr.id })} />
+                        <span>Закреплено{refCaption(pr) ? <React.Fragment><br />{refCaption(pr)}</React.Fragment> : null}</span>
+                        <button onClick={() => setPinnedRef(null)} title="Открепить" aria-label="Открепить">✕</button>
+                      </div>
+                    );
+                  })()}
 
                   {/* ЭКРАН «СЦЕНА».
                       Три колонки: список сцен (сворачивается в полоску) ·
@@ -22667,7 +23126,23 @@
                       придумывают, на выезде смотрят место, в смену снимают,
                       на показе показывают. Материал во всех четырёх один
                       и тот же — меняется только то, что вынесено вперёд. */}
-                  <div className={`h-full w-full relative ${currentView === 'notion' ? 'flex' : 'hidden'}`}>
+                  <div className={`h-full w-full relative ${currentView === 'notion' ? 'flex flex-col' : 'hidden'}`}>
+                    {/* РЕЖИМЫ ЭКРАНА СЦЕНЫ — над самим материалом, а не в полосе
+                        у края: они меняют то, что под ними, и искать их надо
+                        там, куда смотришь. В полосе была кнопка «Сцена»
+                        (обрезанное «Сценарий») внизу экрана — жалоба
+                        «не интуитивно». На телефоне режимы в своей шапке. */}
+                    {dockOn && (
+                      <div className="cf-modebar" data-cf="modebar">
+                        <div className="cf-seg cf-modeseg" role="tablist" aria-label="Режим экрана сцены">
+                          {SCENE_MODES.map(m => (
+                            <button key={m.id} role="tab" aria-selected={sceneMode === m.id} onClick={() => setSceneMode(m.id)} title={m.hint}
+                                    data-cf={'mode-' + m.id} className={sceneMode === m.id ? 'on' : ''}>{m.label}</button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <div className="flex-1 min-h-0 w-full relative flex">
                     {(() => {
                       const s = scenes.find(sc => sc.id === activeSceneId) || sortedScenes[0] || null;
                       const lookbook = sceneMode === 'present';
@@ -22845,72 +23320,27 @@
                         }
 
                         // --- РЕЖИМ «СЪЁМКА» НА ТЕЛЕФОНЕ ---
-                        // Главный экран площадки. Текущий кадр развёрнут
-                        // и с большой кнопкой на всю ширину; снятое гаснет
-                        // и зачёркивается; очередь приглушена. Смотреть
-                        // на это будут между дублями, одним взглядом.
+                        // Тот же лист смены, что на планшете (ShootSheet):
+                        // кадры всех сцен дня подряд. Свой у телефона только
+                        // низ: «✓ Снят — дальше» во всю ширину над таб-баром,
+                        // под большим пальцем, — полосы у края тут нет.
+                        // Прежний экран показывал одну сцену и вылезал за
+                        // правый край на 390 точках.
                         if (sceneMode === 'shoot') {
-                          const doneCount = frames.filter(f => f.shot).length;
-                          const current = frames.find(f => !f.shot);
+                          const shDate = s.date ? new Date(s.date + 'T12:00') : null;
+                          const shLocs = Array.from(new Set(shiftScenes.flatMap(x => locations.filter(l => (l.sceneIds || []).includes(x.id)).map(l => l.name)).filter(Boolean)));
+                          const shSun = (() => {
+                            if (!locCoords || !s.date) return '';
+                            const t = sunTimes(locCoords.lat, locCoords.lon, s.date);
+                            return t && t.sun && t.sun.set ? 'свет до ' + hhmm(t.sun.set) : '';
+                          })();
                           return (
-                            <main data-cf="phone-scene-main" className="flex-1 min-w-0 overflow-y-auto" style={{ padding: '0 16px 20px' }}>
-                              <div className="flex items-baseline gap-2.5 flex-wrap pb-1">
-                                <span style={{ fontSize: 'var(--fs-5)', fontWeight: 700, letterSpacing: '-.02em' }}>Съёмка</span>
-                                <span className="cf-meta">СЦ {s.number}{s.date ? ' · ' + formatDateDisplay(s.date) : ''}</span>
-                                {locCoords && s.date && (() => {
-                                  const t = sunTimes(locCoords.lat, locCoords.lon, s.date);
-                                  if (!t || t.sun.polar || !t.sun.set) return null;
-                                  return <span className="ml-auto" style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-2)', color: 'var(--warn)' }}>свет до {hhmm(t.sun.set)}</span>;
-                                })()}
-                              </div>
-                              <div className="cf-meta pb-2">снято {doneCount} из {frames.length}</div>
-                              <div className="grid gap-2">
-                                {frames.length === 0 && (
-                                  <p style={{ fontSize: 'var(--fs-3)', color: 'var(--muted-2)', lineHeight: 1.7 }}>
-                                    В сцене нет кадров. Заведите их в режиме «Творч» — здесь они станут чек-листом смены.
-                                  </p>
-                                )}
-                                {frames.map(f => {
-                                  const isCurrent = current && f.id === current.id;
-                                  if (isCurrent) return (
-                                    <div key={f.id} style={{ ...cardBox, padding: 12, borderLeft: '3px solid var(--accent)' }}>
-                                      <div className="flex gap-2 items-baseline flex-wrap">
-                                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-3)', fontWeight: 600, color: 'var(--text)' }}>{f.frameNum} · сейчас</span>
-                                        {f.lens && <span className="cf-meta">{f.lens}</span>}
-                                      </div>
-                                      <div style={{ fontSize: 'var(--fs-4)', color: 'var(--text)', marginTop: 5, lineHeight: 1.4 }}>{f.description || 'без описания'}</div>
-                                      {gearLine(s.lightGear, lightGearTypes) && (
-                                        <div style={{ fontSize: 'var(--fs-2)', color: 'var(--muted)', marginTop: 4 }}>свет: {gearLine(s.lightGear, lightGearTypes)}</div>
-                                      )}
-                                      {/* Кнопка во всю ширину: на площадке
-                                          в перчатке целятся плохо, а промах
-                                          по «снято» стоит дубля. */}
-                                      <button onClick={() => patchFrame(f.id, { shot: true })}
-                                              className="cf-edit-only w-full rounded-lg mt-2.5"
-                                              style={{ minHeight: 46, background: 'var(--accent)', color: 'var(--bg)', fontSize: 'var(--fs-3)', fontWeight: 700 }}>
-                                        Снят ✓
-                                      </button>
-                                    </div>
-                                  );
-                                  return (
-                                    <div key={f.id} className="flex items-center gap-2.5"
-                                         style={{ ...cardBox, padding: 10, opacity: f.shot ? 1 : .8,
-                                                  borderLeft: `3px solid ${f.shot ? 'var(--ok)' : 'var(--border)'}` }}>
-                                      <div className="shrink-0" style={{ width: 110, opacity: f.shot ? .5 : 1 }}>{frameThumb(f)}</div>
-                                      <div className="flex-1 min-w-0">
-                                        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-2)', fontWeight: 600, color: f.shot ? 'var(--ok)' : 'var(--text-2)' }}>{f.frameNum}{f.shot ? ' ✓' : ''}</div>
-                                        <div className="truncate" style={{ fontSize: 'var(--fs-2)', marginTop: 2, color: f.shot ? 'var(--muted-2)' : 'var(--muted)', textDecoration: f.shot ? 'line-through' : 'none' }}>{f.description || 'без описания'}</div>
-                                      </div>
-                                      {f.shot && (
-                                        <button onClick={() => patchFrame(f.id, { shot: false })} title="Снять отметку"
-                                                className="cf-edit-only shrink-0 flex items-center justify-center"
-                                                style={{ width: 44, height: 44, borderRadius: 'var(--r-lg)', background: 'var(--ok)', color: 'var(--bg)', fontSize: 'var(--fs-5)', fontWeight: 700 }}>✓</button>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </main>
+                            <ShootSheet phone key={'shift-' + (s.date || s.id)} scenes={shiftScenes} frames={shiftFrames} ratio={SHOT_RATIO}
+                                        readOnly={READ_ONLY} jump={shootJump} tripod={false} side="left"
+                                        onShot={setShot} onMarkNext={shootMarkNext} onUndo={shootUndo}
+                                        onOpenScene={(id) => { setActiveSceneId(id); setSceneMode('creative'); setPhoneSceneOpen(true); }}
+                                        headLine={[shDate ? shDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : 'без даты', ...shLocs].join(' · ')}
+                                        sunNote={shSun} />
                           );
                         }
 
@@ -23059,6 +23489,28 @@
                               </button>
                             </div>
 
+                            {/* ЗАМЫСЕЛ — как на планшете: заметка про творчество,
+                                пустая зовёт написать. Это поле `content`; плитки
+                                «Экспликация» больше нет — то же поле в шторке
+                                было бы второй дверью к нему. ИИ — ссылкой тут же. */}
+                            <div className="cf-note cf-intent" data-cf="scene-intent" style={{ borderLeftColor: 'var(--accent)', marginTop: 18, marginBottom: 0 }}>
+                              <span className="flex items-center gap-2">
+                                <span className="cf-intent-k" style={{ marginBottom: 0 }}>Замысел</span>
+                                {(s.content || '').trim() && (
+                                  <button onClick={() => enhanceSceneWithAI(s.id, s.content, s.title, s.script)} disabled={isAILoading}
+                                          className="cf-edit-only ml-auto" style={{ fontSize: 'var(--fs-1)', color: 'var(--muted)', minHeight: 32 }}>
+                                    {isAILoading ? 'думаю…' : 'расширить с ИИ'}
+                                  </button>
+                                )}
+                              </span>
+                              <textarea rows={1} value={s.content || ''} readOnly={READ_ONLY}
+                                        onChange={(e) => updateScene(s.id, 'content', e.target.value)}
+                                        ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; } }}
+                                        onInput={(e) => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }}
+                                        placeholder="Что эта сцена должна сделать со зрителем? Свет, движение камеры, ритм — пара фраз."
+                                        className="w-full bg-transparent border-none focus:outline-none resize-none block"
+                                        style={{ fontSize: 'var(--fs-4)', lineHeight: 1.55, color: 'var(--text)', minHeight: 30, padding: 0, marginTop: 4 }} />
+                            </div>
                             {/* ЧЕТЫРЕ ПЛИТКИ вместо панели-вкладок: каждая
                                 открывает шторку снизу. Панель сбоку на
                                 телефоне съела бы весь экран. */}
@@ -23075,14 +23527,7 @@
                                 <span style={{ display: 'flex', color: 'var(--muted)' }}><Icons.Place /></span>
                                 <span className="truncate">{loc ? loc.name : 'Объект'}</span>
                               </button>
-                              <button onClick={() => setPhoneSheet('expl')} className="cf-tile">
-                                <span style={{ display: 'flex', color: 'var(--muted)' }}><Icons.Pen /></span>
-                                Экспликация
-                              </button>
-                              {/* Пятая плитка — заметки сцены, во всю ширину:
-                                  четыре стоят парами, и пятая в полклетки
-                                  оставила бы рядом пустую. */}
-                              <button onClick={() => setPhoneSheet('notes')} className="cf-tile" data-cf="tile-notes" style={{ gridColumn: '1 / -1' }}>
+                              <button onClick={() => setPhoneSheet('notes')} className="cf-tile" data-cf="tile-notes">
                                 <span style={{ display: 'flex', color: 'var(--muted)' }}><Icons.Sticky /></span>
                                 Заметки{sceneNotes.length ? ` · ${sceneNotes.length}` : ''}
                               </button>
@@ -23354,52 +23799,21 @@
                       // кнопки под палец, сверху — сколько снято и сколько
                       // осталось света. Ничего, что нельзя нажать в перчатке.
                       const shotDone = frames.filter(f => f.shot).length;
+                      // Лист смены: все сцены дня подряд (см. ShootSheet).
+                      const shiftDate = s.date ? new Date(s.date + 'T12:00') : null;
+                      const shiftLocs = Array.from(new Set(shiftScenes.flatMap(x => locations.filter(l => (l.sceneIds || []).includes(x.id)).map(l => l.name)).filter(Boolean)));
+                      const shootSun = (() => {
+                        if (!locCoords || !s.date) return '';
+                        const t = sunTimes(locCoords.lat, locCoords.lon, s.date);
+                        return t && t.sun && t.sun.set ? 'свет до ' + hhmm(t.sun.set) : '';
+                      })();
                       const shootMain = (
-                        <main className="flex-1 min-w-0 overflow-y-auto" style={{ padding: '16px 18px 36px' }}>
-                          <div className="flex items-baseline gap-2.5 flex-wrap">
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-3)', color: 'var(--accent)', fontWeight: 500 }}>СЦ {s.number} · смена</span>
-                            <span style={{ fontSize: 'var(--fs-2)', color: 'var(--muted)' }}>снято {shotDone} из {frames.length}</span>
-                            {locCoords && s.date && (() => {
-                              const t = sunTimes(locCoords.lat, locCoords.lon, s.date);
-                              if (!t || !t.sun.set) return null;
-                              return <span className="ml-auto cf-meta" style={{ color: 'var(--warn)' }}>окно света до {hhmm(t.sun.set)}</span>;
-                            })()}
-                          </div>
-                          <div className="grid gap-2 mt-3">
-                            {frames.length === 0 && (
-                              <p style={{ fontSize: 'var(--fs-2)', color: 'var(--muted-2)', lineHeight: 1.7 }}>
-                                В сцене нет кадров. Заведите их в режиме «Творческий» — здесь они станут чек-листом смены.
-                              </p>
-                            )}
-                            {frames.map(f => (
-                              <div key={f.id} className="flex items-center gap-3"
-                                   style={{ ...cardBox, padding: 10, borderLeft: `3px solid ${f.shot ? 'var(--ok)' : 'var(--border)'}` }}>
-                                <div className="shrink-0" style={{ width: 150, opacity: f.shot ? .55 : 1 }}>{frameThumb(f)}</div>
-                                <div className="flex-1 min-w-0">
-                                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-3)', fontWeight: 600, color: f.shot ? 'var(--ok)' : 'var(--text)' }}>{f.frameNum}{f.shot ? ' ✓' : ''}</span>
-                                  <div style={{ fontSize: 'var(--fs-3)', marginTop: 3, color: f.shot ? 'var(--muted)' : 'var(--text)', textDecoration: f.shot ? 'line-through' : 'none' }}>
-                                    {f.description || 'без описания'}
-                                  </div>
-                                </div>
-                                {/* 44 точки — минимальная цель, в которую
-                                    попадают пальцем не глядя. На площадке
-                                    смотрят не на планшет, а на площадку. */}
-                                <button onClick={() => patchFrame(f.id, { shot: !f.shot })}
-                                        title={f.shot ? 'Снято — снять отметку' : 'Отметить снятым'}
-                                        className="cf-edit-only shrink-0 flex items-center justify-center"
-                                        style={{ width: 44, height: 44, borderRadius: 'var(--r-md)', fontSize: 'var(--fs-5)', fontWeight: 700,
-                                                 background: f.shot ? 'var(--ok)' : 'transparent', color: f.shot ? 'var(--bg)' : 'var(--muted-2)',
-                                                 border: f.shot ? 'none' : '2px solid var(--border)' }}>✓</button>
-                              </div>
-                            ))}
-                          </div>
-                          {Object.keys(s.lightGear || {}).length > 0 && (
-                            <div className="mt-4" style={{ ...cardBox, padding: '12px 14px' }}>
-                              <span style={eyebrow}>Свет на сцене</span>
-                              <div style={{ fontSize: 'var(--fs-2)', color: 'var(--text-2)', marginTop: 6 }}>{gearLine(s.lightGear, lightGearTypes)}</div>
-                            </div>
-                          )}
-                        </main>
+                        <ShootSheet key={'shift-' + (s.date || s.id)} scenes={shiftScenes} frames={shiftFrames} ratio={SHOT_RATIO}
+                                    readOnly={READ_ONLY} jump={shootJump} tripod={shootTripod} side={dockSide}
+                                    onShot={setShot} onMarkNext={shootMarkNext} onUndo={shootUndo}
+                                    onOpenScene={(id) => { setActiveSceneId(id); setSceneMode('creative'); }}
+                                    headLine={[shiftDate ? shiftDate.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }) : 'без даты', ...shiftLocs].join(' · ')}
+                                    sunNote={shootSun} />
                       );
 
                       // Экспликация и замысел живут в правой панели, а «развернуть
@@ -23695,6 +24109,20 @@
                               <span style={eyebrow}>Заметки сцены</span>
                               <button onClick={addSceneNote} className="cf-edit-only" style={linkish}>+ заметка</button>
                             </div>
+                            {/* ЗАМЫСЕЛ — та же заметка по виду, но про творчество:
+                                пустая, она ЗОВЁТ написать. Это поле экспликации
+                                сцены (`content`) — то же, что во вкладке панели;
+                                большой гайд живёт отдельным документом. */}
+                            <div className="cf-note cf-intent" data-cf="scene-intent" style={{ borderLeftColor: 'var(--accent)', marginTop: 12 }}>
+                              <span className="cf-intent-k">Замысел</span>
+                              <textarea rows={1} value={s.content || ''} readOnly={READ_ONLY}
+                                        onChange={(e) => updateScene(s.id, 'content', e.target.value)}
+                                        ref={(el) => { if (el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; } }}
+                                        onInput={(e) => { const el = e.currentTarget; el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }}
+                                        placeholder="Что эта сцена должна сделать со зрителем? Свет, движение камеры, ритм — пара фраз."
+                                        className="w-full bg-transparent border-none focus:outline-none resize-none block"
+                                        style={{ fontSize: 'var(--fs-4)', lineHeight: 1.55, color: 'var(--text)', minHeight: 30, padding: 0 }} />
+                            </div>
                             {/* Сам список — sceneNotesList: он же в шторке
                                 «Заметки» на телефоне, второго вида нет. */}
                             {sceneNotesList(s)}
@@ -23858,6 +24286,7 @@
                         </React.Fragment>
                       );
                     })()}
+                    </div>
                   </div>
 
                   {/* ГАЛЕРЕЯ РЕФЕРЕНСОВ */}
@@ -24029,14 +24458,6 @@
                                   `cf-edit-only` тут НЕТ намеренно: это
                                   чтение, и гостю по ссылке оно нужно
                                   не меньше. */}
-                              <div className="cf-seg">
-                                <button onClick={() => switchGalleryScope('refs')}
-                                        className={galleryScope === 'refs' ? 'on' : ''}
-                                        title="Референсы: всё, что не привязано к объекту">Референсы · {references.length - scoutRefsCount}</button>
-                                <button onClick={() => switchGalleryScope('scout')}
-                                        className={galleryScope === 'scout' ? 'on' : ''}
-                                        title="Фото объектов — то, что привезли со скаутинга">Со скаута · {scoutRefsCount}</button>
-                              </div>
                               <span className="cf-eyebrow truncate">{(galleryScope === 'scout'
                                   ? [scoutLoc ? ((sortedLocations.find(l => l.id === scoutLoc) || {}).name || 'Объект') : null, tagSearch.trim() ? `поиск: ${tagSearch.trim().replace(/,$/, '')}` : null]
                                   : [activeFolder === '' ? null : (activeFolder === '__none__' ? 'Без папки' : activeFolder), tagSearch.trim() ? `поиск: ${tagSearch.trim().replace(/,$/, '')}` : null]
@@ -24176,8 +24597,8 @@
                                       className="cf-chip" style={{ marginTop: 14 }}>Показать все</button>
                             )}
                             {scopeRefs.length === 0 && galleryScope === 'refs' && scoutRefsCount > 0 && (
-                              <button onClick={() => switchGalleryScope('scout')}
-                                      className="cf-chip" style={{ marginTop: 14 }}>Открыть «Со скаута» · {scoutRefsCount}</button>
+                              <button onClick={() => setCurrentView('locations')}
+                                      className="cf-chip" style={{ marginTop: 14 }}>Фото объектов — в «Объектах» · {scoutRefsCount}</button>
                             )}
                           </div>
                         )}
@@ -24544,113 +24965,13 @@
                                      placeholder="Название объекта"
                                      className="bg-transparent focus:outline-none min-w-0"
                                      style={{ fontSize: isPhone ? 'var(--fs-5x)' : 'var(--fs-6)', fontWeight: 700, letterSpacing: '-.02em', color: 'var(--text)', flex: isPhone ? '1 1 100%' : '1 1 240px' }} />
-                              {photos.length > 0 && <span className="cf-chip shrink-0">{photos.length} фото</span>}
+                              {/* Фото теперь ниже справки — метка ведёт к ним одним касанием */}
+                              {photos.length > 0 && <button className="cf-chip shrink-0" data-cf="loc-photos-jump"
+                                     onClick={() => { const h = document.querySelector('[data-cf="loc-photos-head"]'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{photos.length} фото ↓</button>}
                               {linkedScenes.length > 0 && <span className="cf-chip shrink-0">{linkedScenes.length} сц</span>}
                             </div>
 
-                            {/* ФОТО ТОЧЕК СЪЁМКИ — ПЕРВЫМ БЛОКОМ.
-                                Место узнают по фотографии, а не по адресу.
-                                Раньше они лежали в самом низу, под четырьмя
-                                формами, и до них надо было доскроллить. */}
-                            <div className="flex items-center gap-2.5 flex-wrap" style={{ marginBottom: 7 }}>
-                              <span style={eyebrow}>Фотографии · {photos.length}</span>
-                              {photos.length > 1 && (
-                                <button onClick={() => setLocPhotosOpen(v => !v)} style={linkish}>
-                                  {locPhotosOpen ? 'свернуть ⤡' : 'развернуть все ⤢'}
-                                </button>
-                              )}
-                            </div>
-                            <div className={locPhotosOpen ? 'grid gap-2.5 pb-1.5' : 'flex gap-2.5 overflow-x-auto pb-1.5'}
-                                 style={locPhotosOpen ? { gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))' } : null}>
-                              {photos.map(r => (
-                                <div key={r.id} className="relative shrink-0 group cursor-pointer"
-                                     style={{ width: locPhotosOpen ? 'auto' : 320, borderRadius: 'var(--r-md)', overflow: 'hidden', border: '1px solid var(--border)' }}
-                                     onClick={() => setLightboxData({ scope: photos.map(p => p.id), scopeLabel: `Объект · ${l.name || 'без названия'}`, currentId: r.id })}>
-                                  <img src={r.url} style={{ width: '100%', height: 190, objectFit: 'cover', display: 'block' }} {...refDrag(r)} data-cf="loc-photo" loading="lazy" />
-                                  {/* Метка слева сверху: правый верх занят крестиком, низ — подписью */}
-                                  {videoBadge(r, { left: 6, top: 6 })}
-                                  {/* Отвязываем от объекта, а НЕ удаляем из проекта —
-                                      это правило всего приложения */}
-                                  <button onClick={(e) => { e.stopPropagation(); setRefLocation(r.id, ''); showToast('Фото отвязано · осталось в галерее'); }}
-                                          title="Убрать из объекта — фото останется в галерее"
-                                          className="cf-edit-only absolute cf-act1 transition-all flex items-center justify-center"
-                                          style={{ top: 6, right: 6, width: 'var(--tap-sm)', height: 'var(--tap-sm)', borderRadius: 999, background: 'rgba(26,25,24,.8)', color: 'var(--muted)', fontSize: 'var(--fs-2)' }}>✕</button>
-                                  <div className="absolute" style={{ left: 6, bottom: 6, right: 6 }} onClick={e => e.stopPropagation()}>
-                                    <input type="text" value={r.label || ''}
-                                           onChange={(e) => { const up = references.map(x => x.id === r.id ? { ...x, label: e.target.value } : x); setReferences(up); syncDoc('references', r.id, up.find(x => x.id === r.id)); }}
-                                           placeholder="точка А · с обрыва"
-                                           className="cf-overlay w-full focus:outline-none" style={{ border: 'none' }} />
-                                  </div>
-                                </div>
-                              ))}
-                              {/* Спрашиваем, откуда взять фото: камера · фотоплёнка ·
-                                  файлы. Раньше кнопка уводила прямо в камеру, и
-                                  снимок, уже лежащий в телефоне, положить сюда
-                                  было нечем. */}
-                              <PhotoSourcePicker media onFiles={(fs) => handleMultiFileUpload(fs, null, null, l.id)}
-                                     hint="камера · плёнка · файлы"
-                                     className="cf-edit-only shrink-0 flex flex-col items-center justify-center gap-1.5"
-                                     style={{ width: locPhotosOpen ? 'auto' : 160, height: 190, border: '1px dashed var(--border)', borderRadius: 'var(--r-md)', color: 'var(--muted-2)', boxSizing: 'border-box' }}>
-                                <span style={{ fontSize: 'var(--fs-5)', lineHeight: 1 }}>+</span>
-                                <span style={{ fontSize: 'var(--fs-2)' }}>фото со скаутинга</span>
-                              </PhotoSourcePicker>
-                              {/* Отдельная кнопка вставки нужна планшету: Ctrl+V
-                                  там нет вовсе, а картинку из браузера копируют
-                                  долгим нажатием. Спрашивать буфер можно только
-                                  из обработчика нажатия. */}
-                              <button onClick={() => pasteFromClipboard({ locationId: l.id })}
-                                      title="Вставить картинку из буфера обмена"
-                                      className="cf-edit-only shrink-0 flex flex-col items-center justify-center gap-1.5"
-                                      style={{ width: locPhotosOpen ? 'auto' : 120, height: 190, border: '1px dashed var(--border)', borderRadius: 'var(--r-md)', color: 'var(--muted-2)', fontSize: 'var(--fs-2)', boxSizing: 'border-box' }}>
-                                <Icons.Paste /> вставить
-                              </button>
-                            </div>
-
                             <div className="grid gap-3.5 mt-3.5 items-start" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))' }}>
-                              {/* СОЛНЦЕ СЛОВАМИ, А НЕ ТАБЛИЦЕЙ. Компас отвечает
-                                  «откуда светит», дуга — «сколько осталось»,
-                                  строчка внизу переводит это на язык площадки. */}
-                              <div style={{ ...cardBox, padding: '14px 16px' }}>
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span style={eyebrow}>Солнце · {shiftDate ? formatDateDisplay(shiftDate) : 'сегодня'}</span>
-                                  {!shiftDate && c && <span className="ml-auto cf-meta">у сцен нет смены</span>}
-                                </div>
-                                {!c ? (
-                                  <p style={{ fontSize: 'var(--fs-2)', color: 'var(--muted-2)', marginTop: 10, lineHeight: 1.6 }}>
-                                    Впишите координаты в карточке справа — и здесь появится компас и раскладка дня по свету: сумерки, восход, золотой час, закат.
-                                  </p>
-                                ) : (() => {
-                                  const now = new Date();
-                                  const p = sunPosition(c.lat, c.lon, now);
-                                  const day = shiftDate || localDay(now);
-                                  const t = sunTimes(c.lat, c.lon, day);
-                                  const rad = p.az * Math.PI / 180;
-                                  const R = 40;
-                                  const sx = 60 + R * Math.sin(rad), sy = 60 - R * Math.cos(rad);
-                                  return (
-                                    <React.Fragment>
-                                      <div className="flex gap-3.5 items-center mt-2.5">
-                                        <svg width="96" height="96" viewBox="0 0 120 120" className="shrink-0">
-                                          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" strokeWidth="1" />
-                                          <text x="60" y="16" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--muted)">С</text>
-                                          <text x="60" y="112" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--muted-2)">Ю</text>
-                                          <text x="10" y="63" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--muted-2)">З</text>
-                                          <text x="110" y="63" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--muted-2)">В</text>
-                                          {p.alt > 0 && <path d={`M60 60 L${sx.toFixed(1)} ${sy.toFixed(1)}`} stroke="var(--warn)" strokeWidth="2" />}
-                                          {p.alt > 0 && <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="5" fill="var(--warn)" />}
-                                          <circle cx="60" cy="60" r="3" fill="var(--accent)" />
-                                        </svg>
-                                        <div className="flex-1 min-w-0">
-                                          <div className="cf-meta">сейчас · {hhmm(now)}</div>
-                                          <div style={{ fontSize: 'var(--fs-2)', color: 'var(--text-2)', marginTop: 2, lineHeight: 1.55 }}>{sunWords(p)}</div>
-                                        </div>
-                                      </div>
-                                      <SunDay t={t} date={day} now={now} />
-                                    </React.Fragment>
-                                  );
-                                })()}
-                              </div>
-
                               {/* КАРТА И ПОДЪЕЗД. Здесь же адрес и координаты:
                                   они нужны ровно двум вещам — открыть точку
                                   на карте и посчитать солнце. */}
@@ -24728,6 +25049,50 @@
                                   </div>
                                 )}
                               </div>
+                              {/* СОЛНЦЕ СЛОВАМИ, А НЕ ТАБЛИЦЕЙ. Компас отвечает
+                                  «откуда светит», дуга — «сколько осталось»,
+                                  строчка внизу переводит это на язык площадки. */}
+                              <div style={{ ...cardBox, padding: '14px 16px' }}>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span style={eyebrow}>Солнце · {shiftDate ? formatDateDisplay(shiftDate) : 'сегодня'}</span>
+                                  {!shiftDate && c && <span className="ml-auto cf-meta">у сцен нет смены</span>}
+                                </div>
+                                {!c ? (
+                                  <p style={{ fontSize: 'var(--fs-2)', color: 'var(--muted-2)', marginTop: 10, lineHeight: 1.6 }}>
+                                    Впишите координаты в карточке справа — и здесь появится компас и раскладка дня по свету: сумерки, восход, золотой час, закат.
+                                  </p>
+                                ) : (() => {
+                                  const now = new Date();
+                                  const p = sunPosition(c.lat, c.lon, now);
+                                  const day = shiftDate || localDay(now);
+                                  const t = sunTimes(c.lat, c.lon, day);
+                                  const rad = p.az * Math.PI / 180;
+                                  const R = 40;
+                                  const sx = 60 + R * Math.sin(rad), sy = 60 - R * Math.cos(rad);
+                                  return (
+                                    <React.Fragment>
+                                      <div className="flex gap-3.5 items-center mt-2.5">
+                                        <svg width="96" height="96" viewBox="0 0 120 120" className="shrink-0">
+                                          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--border)" strokeWidth="1" />
+                                          <text x="60" y="16" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--muted)">С</text>
+                                          <text x="60" y="112" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--muted-2)">Ю</text>
+                                          <text x="10" y="63" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--muted-2)">З</text>
+                                          <text x="110" y="63" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fill="var(--muted-2)">В</text>
+                                          {p.alt > 0 && <path d={`M60 60 L${sx.toFixed(1)} ${sy.toFixed(1)}`} stroke="var(--warn)" strokeWidth="2" />}
+                                          {p.alt > 0 && <circle cx={sx.toFixed(1)} cy={sy.toFixed(1)} r="5" fill="var(--warn)" />}
+                                          <circle cx="60" cy="60" r="3" fill="var(--accent)" />
+                                        </svg>
+                                        <div className="flex-1 min-w-0">
+                                          <div className="cf-meta">сейчас · {hhmm(now)}</div>
+                                          <div style={{ fontSize: 'var(--fs-2)', color: 'var(--text-2)', marginTop: 2, lineHeight: 1.55 }}>{sunWords(p)}</div>
+                                        </div>
+                                      </div>
+                                      <SunDay t={t} date={day} now={now} />
+                                    </React.Fragment>
+                                  );
+                                })()}
+                              </div>
+
                             </div>
 
                             {/* СЦЕНЫ ОБЪЕКТА — КАРТОЧКАМИ С ПРЕВЬЮ, а не чипами.
@@ -24815,6 +25180,61 @@
                                         style={{ border: '1px dashed var(--border)', borderRadius: 'var(--r-md)', minHeight: 80, color: 'var(--muted-2)', fontSize: 'var(--fs-2)' }}>+ заметка</button>
                               )}
                             </div>
+                            {/* ФОТО — ПОСЛЕ СПРАВКИ. Были первым блоком («место узнают
+                                по фотографии»), но сеткой в родных пропорциях они
+                                занимали весь экран, и до адреса, солнца и сцен
+                                приходилось листать. Жалоба: «нужно сначала
+                                информация об объекте, а потом фото». */}
+                            {/* ФОТО ОБЪЕКТА — СЕТКОЙ В РОДНЫХ ПРОПОРЦИЯХ, без прокрутки
+                                вбок и без поля поверх каждого кадра. Подпись в покое —
+                                текст под кадром, поле по касанию. */}
+                            <div className="flex items-center gap-2.5 flex-wrap" style={{ marginTop: 28, marginBottom: 7 }} data-cf="loc-photos-head">
+                              <span style={eyebrow}>Фотографии · {photos.length}</span>
+                            </div>
+                            <div className="cf-locgrid" data-cf="loc-grid">
+                              {photos.map(r => (
+                                <figure key={r.id} className="relative group cf-locph">
+                                  <div className="relative cursor-pointer" style={{ borderRadius: 'var(--r-md)', overflow: 'hidden' }}
+                                       onClick={() => setLightboxData({ scope: photos.map(p => p.id), scopeLabel: `Объект · ${l.name || 'без названия'}`, currentId: r.id })}>
+                                    <img src={r.url} style={{ width: '100%', display: 'block' }} {...refDrag(r)} data-cf="loc-photo" loading="lazy" />
+                                    {videoBadge(r, { left: 6, top: 6 })}
+                                    {/* Отвязываем от объекта, а НЕ удаляем из проекта — правило всего приложения */}
+                                    <button onClick={(e) => { e.stopPropagation(); setRefLocation(r.id, ''); showToast('Фото отвязано · осталось в галерее'); }}
+                                            title="Убрать из объекта — фото останется в галерее"
+                                            className="cf-edit-only absolute cf-act1 transition-all flex items-center justify-center"
+                                            style={{ top: 6, right: 6, width: 'var(--tap-sm)', height: 'var(--tap-sm)', borderRadius: 999, background: 'rgba(26,25,24,.8)', color: 'var(--muted)', fontSize: 'var(--fs-2)' }}>✕</button>
+                                  </div>
+                                  {locCapEdit === r.id && !READ_ONLY ? (
+                                    <input type="text" autoFocus value={r.label || ''} data-cf="loc-cap-input"
+                                           onChange={(e) => { const up = references.map(x => x.id === r.id ? { ...x, label: e.target.value } : x); setReferences(up); syncDoc('references', r.id, up.find(x => x.id === r.id)); }}
+                                           onBlur={() => setTimeout(() => setLocCapEdit(v => v === r.id ? null : v), 200)}
+                                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }}
+                                           placeholder="точка А · с обрыва" className="cf-locph-cap w-full focus:outline-none" style={{ background: 'var(--card)', borderRadius: 6, padding: '4px 6px' }} />
+                                  ) : (
+                                    <figcaption className="cf-locph-cap" data-cf="loc-cap" onClick={() => { if (!READ_ONLY) setLocCapEdit(r.id); }}>
+                                      {refCaption(r) || (READ_ONLY ? '' : <span style={{ color: 'var(--muted-2)' }}>подпись</span>)}
+                                    </figcaption>
+                                  )}
+                                </figure>
+                              ))}
+                              {/* Откуда взять фото: камера · фотоплёнка · файлы. Вставка
+                                  из буфера — для планшета, где Ctrl+V нет. */}
+                              <div className="cf-locph cf-edit-only flex gap-2.5">
+                                <PhotoSourcePicker media onFiles={(fs) => handleMultiFileUpload(fs, null, null, l.id)}
+                                       hint="камера · плёнка · файлы"
+                                       className="flex-1 flex flex-col items-center justify-center gap-1.5"
+                                       style={{ height: 120, border: '1px dashed var(--border)', borderRadius: 'var(--r-md)', color: 'var(--muted-2)', boxSizing: 'border-box' }}>
+                                  <span style={{ fontSize: 'var(--fs-5)', lineHeight: 1 }}>+</span>
+                                  <span style={{ fontSize: 'var(--fs-2)' }}>фото со скаутинга</span>
+                                </PhotoSourcePicker>
+                                <button onClick={() => pasteFromClipboard({ locationId: l.id })} title="Вставить картинку из буфера обмена"
+                                        className="flex flex-col items-center justify-center gap-1.5"
+                                        style={{ width: 96, height: 120, border: '1px dashed var(--border)', borderRadius: 'var(--r-md)', color: 'var(--muted-2)', fontSize: 'var(--fs-2)', boxSizing: 'border-box' }}>
+                                  <Icons.Paste /> вставить
+                                </button>
+                              </div>
+                            </div>
+
                           </main>)}
                         </React.Fragment>
                       );
@@ -24823,6 +25243,17 @@
 
                   {/* ИНТЕРАКТИВНАЯ ДОСКА (WHITEBOARD) */}
                   <div className={`h-full w-full relative ${currentView === 'whiteboard' ? 'flex flex-col' : 'hidden'}`}>
+                    {/* РАБОЧАЯ ДОСКА — ТОЛЬКО EXCALIDRAW. Старая доска открывается,
+                        но поверх неё — приглашение перевести: перевод переносит
+                        карточки, фигуры и рисунок и прежнее не стирает. Сами,
+                        без нажатия, не переводим: перевод снимает рисунок
+                        с экрана, и недогруженная доска перенеслась бы наполовину. */}
+                    {!excActive && !INK_OFF && !READ_ONLY && (
+                      <div className="cf-oldboard" data-cf="old-board-banner">
+                        <span>Это доска на старом движке. Рабочая теперь — Excalidraw.</span>
+                        <button onClick={convertBoardToExc} data-cf="old-board-convert">Перевести на Excalidraw</button>
+                      </div>
+                    )}
 
                     {/* ВКЛАДКИ ДОСОК. Прокручивается вбок ТОЛЬКО полоса вкладок, действия справа стоят снаружи неё: у прокручиваемого контейнера обрезается всё, что выходит за его край, — меню «···» под строкой срезалось целиком, и его строки не нажимались (elementFromPoint отдавал холст). */}
                     <div className="flex items-end gap-1 px-3 shrink-0"
@@ -25126,20 +25557,6 @@
                                         title="Все доски и схемы света — на Excalidraw; прежние не стираются">
                                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: 'var(--fs-1)', fontWeight: 700, width: 16, textAlign: 'center' }}>Ex</span>
                                   Перевести всё на Excalidraw · {oldBoardsLeft.length + oldSchemesLeft.length}
-                                </button>
-                              )}
-                              {excScheme && excScheme.from === 'own' && (
-                                <button className="cf-edit-only" data-cf="scheme-from-exc" onClick={() => { setBoardMenu(false); revertScheme(excScheme.id); }}
-                                        title="Открыть схему в прежнем редакторе, какой она была до перевода">
-                                  <span style={{ width: 16, textAlign: 'center' }}>↩</span>
-                                  Вернуть прежнюю схему
-                                </button>
-                              )}
-                              {excActive && !excScheme && ((sortedBoards.find(b => b.id === activeBoardId) || {}).from === 'own') && (
-                                <button className="cf-edit-only" data-cf="board-from-exc" onClick={() => { setBoardMenu(false); revertBoardFromExc(); }}
-                                        title="Открыть доску такой, какой она была до перевода">
-                                  <span style={{ width: 16, textAlign: 'center' }}>↩</span>
-                                  Вернуть прежнюю доску
                                 </button>
                               )}
                               <button className="cf-edit-only" style={{ color: 'var(--danger)' }} title="Линии и фигуры; карточки останутся"
@@ -26517,7 +26934,7 @@
                       Содержимое собирается ТОЛЬКО когда экран открыт: в виде
                       «Все сцены» лежат картинки всех кадров проекта, и держать
                       их в памяти круглосуточно незачем. */}
-                  <div className={`h-full w-full overflow-y-auto ${currentView === 'table' ? 'block' : 'hidden'}`}>
+                  <div ref={kppBoxRef} className={`h-full w-full overflow-y-auto ${currentView === 'table' ? 'block' : 'hidden'}`} style={{ overflowAnchor: 'none' }}>
                     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6 pb-24">
                       <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b border-[var(--border)] pb-5 gap-4">
                         <div className="flex items-baseline gap-3 flex-wrap">
@@ -26614,6 +27031,18 @@
                         });
                         return (
                           <div className="space-y-12">
+                            {/* ОГЛАВЛЕНИЕ СМЕН — липкая полоса дат. Нажатие ведёт
+                                к смене, прокрутка подсвечивает ту, что читается. */}
+                            {sortedDates.length > 1 && (
+                              <div className="cf-kpp-dates" data-cf="kpp-dates">
+                                {sortedDates.map(dk => (
+                                  <button key={dk || 'none'} data-cf="kpp-date" className={kppOn === (dk || 'none') ? 'on' : ''}
+                                          onClick={() => { const box = kppBoxRef.current; const n = box && box.querySelector(`[data-kpp-shift="${dk || 'none'}"]`); if (box && n) box.scrollTo({ top: n.offsetTop - 58, behavior: 'smooth' }); }}>
+                                    {dk ? <React.Fragment><b>{new Date(dk + 'T12:00').getDate()}</b>{new Date(dk + 'T12:00').toLocaleDateString('ru-RU', { weekday: 'short' })}</React.Fragment> : 'вне смен'}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                             {/* Стандартный комплект — один раз на весь план, а не в каждой
                                 смене: он на всех сменах один, и у сцен ниже — только доборы. */}
                             {String(lightBase || '').trim() && (
@@ -26630,28 +27059,15 @@
                               const dayScenes = grouped[dateKey];
                               const camSum = sumOf(dayScenes, 'gear'), lightSum = sumOf(dayScenes, 'lightGear');
                               return (
-                                <div key={dateKey || 'unassigned'} className="cf-shift">
-                                  <div className="px-2 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-4" style={{ borderBottom: '1px solid var(--border)' }}>
+                                <div key={dateKey || 'unassigned'} className="cf-shift cf-kpp-shift" data-kpp-shift={dateKey || 'none'}>
+                                  <div className="cf-kpp-shh">
                                     <div className="flex items-center space-x-4">
                                       <span style={{ fontSize: 'var(--fs-4)', fontWeight: 700, color: 'var(--text)', letterSpacing: '-.01em' }}>{dateKey ? `Смена · ${formatDateDisplay(dateKey)}` : 'Сцены вне смен'}</span>
                                       <span className="cf-meta">{dayScenes.length} {plur(dayScenes.length, 'сцена', 'сцены', 'сцен')}</span>
                                     </div>
-                                    <div className="flex flex-col gap-2 md:items-end">
-                                      {Object.keys(camSum).length > 0 && (
-                                        <div className="flex flex-wrap items-center gap-2">
-                                          <span className="text-[length:var(--fs-1)] text-zinc-400 font-bold tracking-wider mr-1">Итого техника</span>
-                                          {totalChips(camSum, gearTypes || DEFAULT_GEAR, { chip: 'bg-indigo-950/60 text-indigo-200', num: 'bg-indigo-600' })}
-                                        </div>
-                                      )}
-                                      {Object.keys(lightSum).length > 0 && (
-                                        <div className="flex flex-wrap items-center gap-2">
-                                          <span className="text-[length:var(--fs-1)] text-zinc-400 font-bold tracking-wider mr-1">{String(lightBase || '').trim() ? 'Доборы света' : 'Итого свет'}</span>
-                                          {totalChips(lightSum, lightGearTypes || DEFAULT_LIGHT_GEAR, { chip: 'bg-amber-950/60 text-amber-200', num: 'bg-amber-700' })}
-                                        </div>
-                                      )}
-                                    </div>
                                   </div>
-                                  <div className="divide-y divide-[var(--line)]">
+                                  <div className="cf-kpp-grid">
+                                  <div className="divide-y divide-[var(--line)] min-w-0">
                                     {dayScenes.map(s => {
                                       const cam = gearLine(s.gear, gearTypes || DEFAULT_GEAR);
                                       const lig = gearLine(s.lightGear, lightGearTypes || DEFAULT_LIGHT_GEAR);
@@ -26671,7 +27087,10 @@
                                                    placeholder="—" maxLength="12" title="Номер сцены — правится прямо здесь"
                                                    className={`cf-inline-field shrink-0 mt-0.5 w-14 text-center font-mono font-black text-sm placeholder-zinc-600 ${duplicateNumbers[String(s.number || '').trim()] ? 'text-amber-300' : 'text-indigo-400'}`} />
                                             <div className="space-y-1.5 min-w-0">
-                                              <h4 className="text-sm font-bold text-white tracking-wide">{s.title || 'Без названия'}</h4>
+                                              <button onClick={() => { setActiveSceneId(s.id); setSceneMode('shoot'); setCurrentView('notion'); }} data-cf="kpp-open"
+                                                      title="Открыть сцену в листе смены" className="text-left text-sm font-bold text-white tracking-wide hover:text-[var(--accent)] transition-colors">
+                                                {s.title || 'Без названия'} <span style={{ color: 'var(--accent)' }}>→</span>
+                                              </button>
                                               <p className="text-xs text-zinc-400 font-medium line-clamp-2 leading-relaxed max-w-3xl">{s.content || ''}</p>
                                               {(cam || lig) && (
                                                 <div className="flex flex-col gap-1 pt-1">
@@ -26690,6 +27109,26 @@
                                         </div>
                                       );
                                     })}
+                                  </div>
+                                  <aside className="cf-kpp-field" data-cf="kpp-field">
+                                    <div className="flex flex-col gap-2">
+                                      {Object.keys(camSum).length > 0 && (
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="text-[length:var(--fs-1)] text-zinc-400 font-bold tracking-wider mr-1">Итого техника</span>
+                                          {totalChips(camSum, gearTypes || DEFAULT_GEAR, { chip: 'bg-indigo-950/60 text-indigo-200', num: 'bg-indigo-600' })}
+                                        </div>
+                                      )}
+                                      {Object.keys(lightSum).length > 0 && (
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="text-[length:var(--fs-1)] text-zinc-400 font-bold tracking-wider mr-1">{String(lightBase || '').trim() ? 'Доборы света' : 'Итого свет'}</span>
+                                          {totalChips(lightSum, lightGearTypes || DEFAULT_LIGHT_GEAR, { chip: 'bg-amber-950/60 text-amber-200', num: 'bg-amber-700' })}
+                                        </div>
+                                      )}
+                                    </div>
+                                    <span className="cf-eyebrow-sm">Заметки к смене</span>
+                                    {shiftNotesList(dateKey || 'none')}
+                                    <button onClick={() => addShiftNote(dateKey || 'none')} className="cf-edit-only cf-kpp-add" data-cf="kpp-add-note">+ заметка</button>
+                                  </aside>
                                   </div>
                                 </div>
                               );
@@ -27028,6 +27467,7 @@
                 </div>
               </div>
 
+              {dockOn && !dockVert && renderDock(false)}
               {/* ТАБ-БАР ТЕЛЕФОНА. Пять вкладок — предел, за которым подписи
                   перестают читаться: четыре главных модуля площадки и «Ещё»
                   для остального. Стоит в потоке, а не поверх содержимого:
@@ -27046,7 +27486,7 @@
                   поиска), идём по всем. У края стрелка гаснет, а не исчезает:
                   полоса не должна прыгать. Это чтение — у гостя по ссылке
                   полоса есть. */}
-              {isPhone && !fullScout && currentView === 'notion' && phoneSceneOpen && (() => {
+              {isPhone && !fullScout && currentView === 'notion' && phoneSceneOpen && sceneMode !== 'shoot' && (() => {
                 const cur = scenes.find(x => x.id === activeSceneId);
                 if (!cur) return null;
                 const shown = sortedScenes.filter(phoneKeep);
@@ -28399,6 +28839,7 @@
                                    onSetPano={setRefPano} onSetLabel={setRefLabel}
                                    onStill={stillFromVideo} onResend={resendVideo} onReload={reloadVideoInto} onProxy={requestProxy}
                                    videoStateOf={videoState} onToast={showToast}
+                                   onPin={(r) => { setPinnedRef(r.id); setLightboxData(null); showToast('Закреплено сверху — видно на всех экранах'); }}
                                    sceneOf={(r) => scenes.find(s => s.id === (lightboxData.sceneId || (r && r.sceneId) || activeSceneId)) || null} />;
               })()}
 
