@@ -7,7 +7,7 @@
    свой офлайн-механизм (IndexedDB + очередь правок). Если их
    перехватывать или кэшировать, живая синхронизация сломается. */
 
-const VERSION = 'cineflow-v17';
+const VERSION = 'cineflow-v20';
 const APP_CACHE = VERSION + '-app';
 const LIB_CACHE = VERSION + '-lib';
 const FONT_CACHE = VERSION + '-font';
@@ -45,8 +45,9 @@ const LIBS = [
 // Шрифты доски докачиваются по требованию и ложатся в кэш сами (ниже,
 // «всё остальное»): их девять семейств, а нужны обычно два.
 const VENDOR = [
-  './vendor/excalidraw/excalidraw-0.18.1-cf2.min.js',
-  './vendor/excalidraw/excalidraw-0.18.1.css',
+  // Гибридная доска CineBoard (DOM Display P3 + SVG perfect-freehand + шнуры)
+  './vendor/cineboard/cineboard-1.0.1.min.js',
+  './vendor/cineboard/cineboard-1.0.1.css',
   // Живой редактор заметок — тоже готовым файлом (vendor/tiptap/build.mjs).
   './vendor/tiptap/tiptap-3.33.0.min.js'
 ];
@@ -57,7 +58,17 @@ const BYPASS_HOSTS = [
   'identitytoolkit.googleapis.com',
   'securetoken.googleapis.com',
   'firebaseinstallations.googleapis.com',
-  'generativelanguage.googleapis.com' // запросы к Gemini тоже мимо кэша
+  'generativelanguage.googleapis.com', // запросы к Gemini тоже мимо кэша
+  'polza.ai',
+  'api.deepseek.com'
+];
+
+// Библиотеки, которые страница грузит с атрибутом crossorigin (mode: 'cors').
+// Для них НЕЛЬЗЯ сохранять непрозрачный (opaque) ответ от no-cors:
+// браузер отвергает opaque-ответ на CORS-запрос, и React не загружается.
+const CORS_REQUIRED = [
+  'https://unpkg.com/react@18.3.1/umd/react.production.min.js',
+  'https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js'
 ];
 
 // Кладём по одному: если какой-то CDN недоступен в момент установки,
@@ -67,14 +78,17 @@ async function cacheAllSettled(cacheName, urls) {
   await Promise.allSettled(urls.map(async url => {
     try {
       const res = await fetch(url, { cache: 'reload' });
-      if (res && (res.ok || res.type === 'opaque')) { await cache.put(url, res); return; }
-    } catch (e) { /* ниже пробуем no-cors */ }
+      if (res && res.ok) { await cache.put(url, res); return; }
+    } catch (e) { /* ниже пробуем no-cors, если допустимо */ }
+    // Для тегов <script crossorigin> opaque-ответ несовместим с CORS-запросом —
+    // не кладём его в кэш, доберём нормальный CORS-ответ при работе.
+    if (CORS_REQUIRED.includes(url)) return;
     // Часть CDN (например cdn.tailwindcss.com) не отдаёт CORS-заголовки,
     // и обычный запрос отклоняется. Для тегов <script> без crossorigin
     // непрозрачного (opaque) ответа достаточно.
     try {
       const res = await fetch(new Request(url, { mode: 'no-cors', cache: 'reload' }));
-      if (res) await cache.put(url, res);
+      if (res && (res.ok || res.type === 'opaque')) await cache.put(url, res);
     } catch (e) { /* пропускаем — доберём во время работы */ }
   }));
 }
@@ -209,10 +223,13 @@ self.addEventListener('fetch', event => {
   // Библиотеки и всё остальное: кэш вперёд, иначе сеть (и запоминаем).
   event.respondWith((async () => {
     const hit = await caches.match(req);
-    if (hit) return hit;
+    // Непрозрачный (opaque) ответ из no-cors нельзя отдавать на CORS-запрос
+    // (например <script crossorigin> для React) — браузер отвергнет его
+    // сетевой ошибкой. Пропускаем такой кэш и докачиваем из сети.
+    if (hit && !(hit.type === 'opaque' && req.mode !== 'no-cors')) return hit;
     try {
       const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) {
+      if (res && (res.ok || (res.type === 'opaque' && req.mode === 'no-cors'))) {
         const isLib = LIBS.some(l => req.url.startsWith(l.split('?')[0]));
         const cache = await caches.open(isLib ? LIB_CACHE : APP_CACHE);
         cache.put(req, res.clone());

@@ -101,7 +101,7 @@ const ok = (n, c, d) => { console.log((c ? '  ok  ' : '  FAIL') + ' ' + n + (d ?
   const worst = col.err ? 999 : Math.max(...col.at.map((g, i) => Math.max(Math.abs(g[0]-COLORS[i][0]), Math.abs(g[1]-COLORS[i][1]), Math.abs(g[2]-COLORS[i][2]))));
   ok('цвет держится (отклонение ≤ 4 из 255)', worst <= 4, 'худшее: ' + worst);
 
-  // ---- 2. ПРОЗРАЧНОСТЬ: jpeg её не умеет, фон обязан стать БЕЛЫМ, не чёрным
+  // ---- 2. ПРОЗРАЧНОСТЬ: либо сохраняется честная альфа PNG (0), либо белая подложка (не чёрная!)
   const mkAlpha = `(nm) => (async () => {
     const cv = document.createElement('canvas'); cv.width = 400; cv.height = 200;
     const g = cv.getContext('2d');
@@ -111,8 +111,29 @@ const ok = (n, c, d) => { console.log((c ? '  ok  ' : '  FAIL') + ' ' + n + (d ?
     return new File([await b.arrayBuffer()], nm, { type: 'image/png', lastModified: 2 });
   })()`;
   const alpha = await put(mkAlpha, 'alpha.png');
-  const bgPix = alpha.err ? [0,0,0] : alpha.at[0];
-  ok('прозрачный фон стал белым, а не чёрным', bgPix[0] > 240 && bgPix[1] > 240 && bgPix[2] > 240, String(bgPix.slice(0, 3)));
+  const bgPix = alpha.err ? [0,0,0,255] : alpha.at[0];
+  ok('прозрачный фон сохранён (альфа=0) или стал белым, а не чёрным',
+    bgPix[3] === 0 || (bgPix[0] > 240 && bgPix[1] > 240 && bgPix[2] > 240), String(bgPix));
+
+  // ---- 2b. DISPLAY P3: широкий цвет не клиппится в sRGB при сжатии
+  const mkP3 = `(nm) => (async () => {
+    const cv = document.createElement('canvas'); cv.width = 2400; cv.height = 1200;
+    const g = cv.getContext('2d', { colorSpace: 'display-p3' });
+    g.fillStyle = 'color(display-p3 1 0 0)'; g.fillRect(0, 0, 2400, 1200);
+    const b = await new Promise(r => cv.toBlob(r, 'image/png'));
+    return new File([await b.arrayBuffer()], nm, { type: 'image/png', lastModified: 4 });
+  })()`;
+  const p3Res = await page.evaluate(async ([src, nm]) => {
+    const file = await (new Function('return ' + src))()(nm);
+    const out = await window.__CF_MEDIA__.cfPrepareImage(file, 2048, 2048, 0.92);
+    const im = new Image();
+    await new Promise(r => { im.onload = r; im.onerror = r; im.src = out; });
+    const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+    const g = cv.getContext('2d', { colorSpace: 'display-p3' });
+    g.drawImage(im, 0, 0);
+    return { w: im.naturalWidth, px: Array.from(g.getImageData(200, 200, 1, 1, { colorSpace: 'display-p3' }).data) };
+  }, [mkP3, 'p3_wide.png']);
+  ok('Display P3 широкий красный сохраняется без клиппинга в sRGB', p3Res.w === 2048 && p3Res.px[0] >= 248 && p3Res.px[1] <= 8, JSON.stringify(p3Res));
 
   // ---- 3. ПОВОРОТ: EXIF Orientation = 6 («держали вертикально»)
   const mkTurn = `(nm) => (async () => {
